@@ -56,7 +56,7 @@ The demo browser suite includes:
 
 - `tests/workspace.ts`: real pointer palette drops, existing-field binding without schema mutation, insertion into a selected categorization tab, atomic undo, keyboard canvas reordering, pointer and keyboard splitter resizing, in native and web-component modes.
 - `tests/smoke.ts`: example selection, control insertion, JSON Forms inspector updates, undo/redo, real Monaco Apply/Revert, draft locking and categorization selection, in both modes.
-- `tests/monaco.ts`: real JSON Schema keyword completion, meta-schema diagnostics and data completion based on the authored schema.
+- `tests/monaco.ts`: real JSON Schema keyword completion, meta-schema diagnostics and data completion based on the authored schema. After switching to Data, the test waits for the authored schema's required-field warning before requesting a completion. Monaco restarts its JSON worker when the schema configuration changes.
 
 Run the native package `test` script for command/provenance checks. Build and serve the production demo on port 4178, then run `pnpm --filter jsonforms-svelte-editor-demo test:browser` (`EDITOR_DEMO_URL` overrides the URL). Browser checks use Chromium. They cover this increment; they do not yet prove the full feature matrix, all browsers, accessibility, localization or all extended renderers.
 

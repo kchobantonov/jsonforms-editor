@@ -3,15 +3,12 @@ import { selectSource } from "./source-selection.ts";
 import assert from "node:assert/strict";
 import { chromium, type Page } from "playwright";
 const browser = await chromium.launch({ headless: true });
-const documentStart =
-  process.platform === "darwin" ? "Meta+ArrowUp" : "Control+Home";
 let page!: Page;
 try {
   const opened = await openEditor(
     browser,
-    undefined,
+    process.env.EDITOR_INTEGRATION,
     {
-      permissions: ["clipboard-read", "clipboard-write"],
       viewport: { width: 1500, height: 1100 },
     },
     {
@@ -28,16 +25,14 @@ try {
   await page.getByRole("button", { name: "JSON Model", exact: true }).click();
   await page.locator(".monaco-editor textarea").waitFor();
   await selectSource(page, "schema");
-  async function paste(text: string) {
+  async function replaceSource(text: string) {
     await page.locator(".monaco-editor").click({ position: { x: 140, y: 30 } });
     await page.keyboard.press("Escape");
     await page.keyboard.press("ControlOrMeta+a");
-    await page.evaluate((value) => navigator.clipboard.writeText(value), text);
-    await page.keyboard.press("ControlOrMeta+v");
+    await page.keyboard.insertText(text);
   }
-  await paste("{}");
-  await page.keyboard.press(documentStart);
-  await page.keyboard.press("ArrowRight");
+  await replaceSource("{}");
+  await page.keyboard.press("ArrowLeft");
   await page.keyboard.type('"prop');
   await page.keyboard.press("Control+Space");
   await page
@@ -47,16 +42,19 @@ try {
     .waitFor({ timeout: 20000 });
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Revert", exact: true }).click();
-  await paste('{"type":123}');
+  await replaceSource('{"type":123}');
   await page
     .locator(".monaco-editor .squiggly-error, .monaco-editor .squiggly-warning")
     .first()
     .waitFor({ timeout: 20000 });
   await page.getByRole("button", { name: "Revert", exact: true }).click();
   await selectSource(page, "data");
-  await paste("{}");
-  await page.keyboard.press(documentStart);
-  await page.keyboard.press("ArrowRight");
+  await page.locator(".monaco-editor .view-line").getByText('"Max"').waitFor();
+  // The fixture omits the required age field. Its warning signals that the
+  // JSON worker has loaded the authored schema for the Data source.
+  await page.locator(".monaco-editor .squiggly-warning").first().waitFor();
+  await replaceSource("{}");
+  await page.keyboard.press("ArrowLeft");
   await page.keyboard.type('"first');
   await page.keyboard.press("Control+Space");
   await page
