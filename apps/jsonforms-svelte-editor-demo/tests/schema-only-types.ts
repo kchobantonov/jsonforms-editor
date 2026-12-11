@@ -1,25 +1,17 @@
+import { openClipboardEditor, selectOptions } from "./editor-page.ts";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const browser = await chromium.launch();
 try {
   for (const integration of ["native", "webcomponent"]) {
-    const page = await browser.newPage({
-      permissions: ["clipboard-read", "clipboard-write"],
-      viewport: { width: 1800, height: 1100 },
-    });
-    await page.goto(process.env.EDITOR_DEMO_URL ?? "http://127.0.0.1:4178");
-    await page.locator("#integration").selectOption(integration);
+    const { page } = await openClipboardEditor(browser, integration);
     await page
       .getByRole("button", { name: "Add property (root)", exact: true })
       .click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Name", { exact: true }).fill("union");
     await dialog.getByLabel("Additional types", { exact: true }).click();
-    await page
-      .getByRole("listbox")
-      .getByRole("option", { name: "number", exact: true })
-      .click();
-    await page.keyboard.press("Escape");
+    await selectOptions(page, "number");
     await dialog.getByRole("button", { name: "Save", exact: true }).click();
     await page
       .locator('[data-schema-pointer="#/properties/union"] > .schema-tree-row')
@@ -46,7 +38,7 @@ try {
     await source
       .locator(".monaco-editor")
       .click({ position: { x: 100, y: 30 } });
-    await page.keyboard.press("Control+A");
+    await page.keyboard.press("ControlOrMeta+A");
     await page.evaluate(async () =>
       navigator.clipboard.writeText(
         JSON.stringify(
@@ -61,7 +53,7 @@ try {
         ),
       ),
     );
-    await page.keyboard.press("Control+V");
+    await page.keyboard.press("ControlOrMeta+V");
     await source.getByRole("button", { name: "Apply", exact: true }).click();
     await page.getByRole("radio", { name: "Validate", exact: true }).click();
     await page
@@ -83,32 +75,35 @@ try {
         .getAttribute("aria-expanded"),
       "true",
     );
-    await properties.getByRole("button", { name: "Type", exact: true }).click();
-    await page
-      .getByRole("listbox")
-      .getByRole("option", { name: "number", exact: true })
+    await properties
+      .getByRole("combobox", { name: "Type", exact: true })
       .click();
-    await page.keyboard.press("Escape");
-    assert.equal(
-      await properties
-        .getByRole("button", { name: "Field", exact: true })
-        .getAttribute("aria-expanded"),
-      "true",
-      "Schema stays open after changing an unplaced field's types",
-    );
-    await page.getByRole("button", { name: "JSON Model", exact: true }).click();
-    await source
-      .locator(".monaco-editor")
-      .click({ position: { x: 100, y: 30 } });
-    await page.keyboard.press("Control+A");
-    await page.keyboard.press("Control+C");
-    const model = JSON.parse(
-      await page.evaluate(() => navigator.clipboard.readText()),
-    );
+    await selectOptions(page, "number");
+    async function readModelAfterTypeEdit() {
+      assert.equal(
+        await properties
+          .getByRole("button", { name: "Field", exact: true })
+          .getAttribute("aria-expanded"),
+        "true",
+        "Schema stays open after changing an unplaced field's types",
+      );
+      await page
+        .getByRole("button", { name: "JSON Model", exact: true })
+        .click();
+      await source
+        .locator(".monaco-editor")
+        .click({ position: { x: 100, y: 30 } });
+      await page.keyboard.press("ControlOrMeta+A");
+      await page.keyboard.press("ControlOrMeta+C");
+      return JSON.parse(
+        await page.evaluate(() => navigator.clipboard.readText()),
+      );
+    }
+    const model = await readModelAfterTypeEdit();
     assert.equal(model.uischema, undefined);
     assert.deepEqual(model.schema.properties.text.type, ["string", "number"]);
     await page.getByRole("radio", { name: "Design", exact: true }).click();
-    const types = properties.getByRole("button", {
+    const types = properties.getByRole("combobox", {
       name: "Type",
       exact: true,
     });
@@ -117,27 +112,8 @@ try {
         .getByRole("button", { name: "Field", exact: true })
         .click();
     await types.click();
-    await page
-      .getByRole("listbox")
-      .getByRole("option", { name: "string", exact: true })
-      .click();
-    await page.keyboard.press("Escape");
-    assert.equal(
-      await properties
-        .getByRole("button", { name: "Field", exact: true })
-        .getAttribute("aria-expanded"),
-      "true",
-      "Schema stays open after changing an unplaced field's types",
-    );
-    await page.getByRole("button", { name: "JSON Model", exact: true }).click();
-    await source
-      .locator(".monaco-editor")
-      .click({ position: { x: 100, y: 30 } });
-    await page.keyboard.press("Control+A");
-    await page.keyboard.press("Control+C");
-    const single = JSON.parse(
-      await page.evaluate(() => navigator.clipboard.readText()),
-    );
+    await selectOptions(page, "string");
+    const single = await readModelAfterTypeEdit();
     assert.equal(
       single.schema.properties.text.type,
       "number",

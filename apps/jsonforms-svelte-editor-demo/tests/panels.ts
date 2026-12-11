@@ -1,17 +1,11 @@
+import { openClipboardEditor } from "./editor-page.ts";
 import { dragPalette } from "./drag-palette.ts";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const browser = await chromium.launch();
 try {
   for (const integration of ["webcomponent", "native"]) {
-    const page = await browser.newPage({
-      viewport: { width: 1800, height: 1100 },
-      permissions: ["clipboard-read", "clipboard-write"],
-    });
-    const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto(process.env.EDITOR_DEMO_URL ?? "http://127.0.0.1:4178");
-    await page.locator("#integration").selectOption(integration);
+    const { page, errors } = await openClipboardEditor(browser, integration);
     await page.locator("#example").selectOption("main");
     await page
       .getByRole("heading", { name: "Form Definition", exact: true })
@@ -159,7 +153,7 @@ try {
     await source
       .locator(".monaco-editor")
       .click({ position: { x: 100, y: 30 } });
-    await page.keyboard.press("Control+A");
+    await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.type("{");
     await page.getByRole("radio", { name: "Design", exact: true }).click();
     await page.locator('[aria-label="Components"].palette-locked').waitFor();

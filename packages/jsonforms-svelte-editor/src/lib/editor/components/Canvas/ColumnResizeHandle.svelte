@@ -9,14 +9,14 @@
     elementId,
     label,
     columns,
-    rowItems,
+    grid,
     onpreview,
   }: {
     session: EditorSession;
     elementId: string;
     label: string;
-    columns: number;
-    rowItems: number;
+    columns: number | undefined;
+    grid: number;
     onpreview: (columns: number | undefined) => void;
   } = $props();
   const i18n = useEditorI18n();
@@ -32,7 +32,8 @@
       }
     | undefined = $state.raw();
   let draft = $state<number | undefined>();
-  const clamp = (value: number) => Math.max(2, Math.min(16, Math.round(value)));
+  const clamp = (value: number) =>
+    Math.max(1, Math.min(grid, Math.round(value)));
   function finish(commit = false) {
     const current = gesture;
     if (!current) return;
@@ -71,8 +72,13 @@
     gesture = {
       pointer: event.pointerId,
       x: event.clientX,
-      columns,
-      unit: Math.max(1, width - gap * (rowItems - 1)) / 16,
+      columns:
+        columns ??
+        clamp(
+          (button.parentElement!.getBoundingClientRect().width + gap) /
+            ((width + gap) / grid),
+        ),
+      unit: Math.max(1, width + gap) / grid,
       direction: style.direction === "rtl" ? -1 : 1,
       revision: session.revision,
       button,
@@ -117,10 +123,10 @@
     session.resizeElement(
       elementId,
       event.key === "Home"
-        ? 2
+        ? 1
         : event.key === "End"
-          ? 16
-          : clamp(columns + step),
+          ? grid
+          : clamp((columns ?? grid) + step),
     );
   }
   $effect(() => {
@@ -150,10 +156,10 @@
   role="slider"
   aria-label={`${i18n.t("Resize width")}: ${label}`}
   aria-orientation="horizontal"
-  aria-valuemin={2}
-  aria-valuemax={16}
-  aria-valuenow={draft ?? clamp(columns)}
-  aria-valuetext={`${draft ?? clamp(columns)} / 16 ${i18n.t("Columns")}`}
+  aria-valuemin={1}
+  aria-valuemax={grid}
+  aria-valuenow={draft ?? clamp(columns ?? grid)}
+  aria-valuetext={`${draft ?? clamp(columns ?? grid)} / ${grid} ${i18n.t("Columns")}`}
   title={i18n.t(
     "Drag to resize. Use arrow keys to adjust columns; Escape cancels.",
   )}
@@ -175,6 +181,6 @@
 >
   <span class="column-resize-grip" aria-hidden="true"></span>
   {#if gesture}<span class="column-resize-value" aria-hidden="true"
-      >{draft ?? clamp(columns)} / 16</span
+      >{draft ?? clamp(columns ?? grid)} / {grid}</span
     >{/if}
 </Button>

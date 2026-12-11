@@ -158,12 +158,15 @@
           title={node.description || node.pointer}
           aria-label={node.label}
           onclick={() => session.selectSchema(node.pointer)}
-          ><span class="schema-drag-surface"><Icon size={16} aria-hidden="true" /><span>{node.label}</span
-          >{#if node.required}<span
-              class="schema-required"
-              aria-label={i18n.t("Required")}>*</span
-            >{/if}<span class="schema-type" aria-hidden="true">{node.type}</span
-          ></span></Button
+          ><span class="schema-drag-surface"
+            ><Icon size={16} aria-hidden="true" /><span>{node.label}</span
+            >{#if node.required}<span
+                class="schema-required"
+                aria-label={i18n.t("Required")}>*</span
+              >{/if}<span class="schema-type" aria-hidden="true"
+              >{node.type}</span
+            ></span
+          ></Button
         >
       </div>
     {/if}

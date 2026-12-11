@@ -1,9 +1,13 @@
 import { cpSync } from "node:fs";
-import { defineConfig } from "vite";
-import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { defineConfig } from "vite-plus";
+import { svelte, vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  define:
+    command === "build"
+      ? { "process.env.NODE_ENV": JSON.stringify("production") }
+      : {},
   base: "./",
   plugins: [
     {
@@ -21,6 +25,7 @@ export default defineConfig({
     },
     tailwindcss(),
     svelte({
+      preprocess: vitePreprocess({ script: true }),
       dynamicCompileOptions: ({ filename }) => ({
         customElement: filename.endsWith("/EditorElement.svelte"),
       }),
@@ -43,4 +48,4 @@ export default defineConfig({
     },
     sourcemap: true,
   },
-});
+}));

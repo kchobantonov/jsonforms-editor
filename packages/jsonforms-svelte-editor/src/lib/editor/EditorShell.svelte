@@ -81,7 +81,9 @@
   export function redo() {
     session.undo(true);
   }
-  $effect(() => { ondraft(session.locked); });
+  $effect(() => {
+    ondraft(session.locked);
+  });
   $effect(() =>
     onhistory({ canUndo: session.canUndo, canRedo: session.canRedo }),
   );
@@ -97,10 +99,15 @@
   {#if session.message}<p role="alert" class="notice">{session.message}</p>{/if}
   {#if session.locked}<p class="notice">
       {i18n.t(
-        session.ruleDraftActive ? "Rule has unapplied changes. Apply or revert to resume visual editing." : "Source has unapplied changes. Apply or revert to resume visual editing.",
+        session.ruleDraftActive
+          ? "Rule has unapplied changes. Apply or revert to resume visual editing."
+          : "Source has unapplied changes. Apply or revert to resume visual editing.",
       )}
     </p>{/if}
-  <div class="workspace resizable-workspace" hidden={view === "json" || fullPreview}>
+  <div
+    class="workspace resizable-workspace"
+    hidden={view === "json" || fullPreview}
+  >
     <Resizable.PaneGroup direction="horizontal">
       <Resizable.Pane defaultSize={20} minSize={12}>
         <Resizable.PaneGroup direction="vertical">
@@ -131,7 +138,13 @@
       <Resizable.Handle withHandle aria-label="Resize schema tree and canvas" />
       <Resizable.Pane defaultSize={58} minSize={25}>
         <div class="workspace-center">
-          <DesignWorkspace {session} mode={editorMode} {view} {viewRevision} bind:outputData={previewData} />
+          <DesignWorkspace
+            {session}
+            mode={editorMode}
+            {view}
+            {viewRevision}
+            bind:outputData={previewData}
+          />
         </div>
       </Resizable.Pane>
       <Resizable.Handle withHandle aria-label="Resize canvas and inspector" />
@@ -156,7 +169,12 @@
         <FormLanguageSelect translations={session.document.translations} />
       </PanelHeading>
       <div class="pane-scroll preview-content">
-        <LivePreview document={session.document} mode={editorMode} visible bind:data={previewData} />
+        <LivePreview
+          document={session.document}
+          mode={editorMode}
+          visible
+          bind:data={previewData}
+        />
       </div>
     </div>
   {/if}

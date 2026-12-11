@@ -1,3 +1,4 @@
+import { resetDesignerScroll } from "./editor-page.ts";
 import type { Page } from "playwright";
 /** Exercise the same pointer drag used by a person; palette clicks never create nodes. */
 export async function dragPalette(page: Page, preset: string) {
@@ -6,12 +7,11 @@ export async function dragPalette(page: Page, preset: string) {
     .locator(`.drag-item[aria-label="${preset}"]`);
   await item.scrollIntoViewIfNeeded();
   const zone = page
-    .locator(".design-sheet > .design-node > .drag-zone, .empty-design-sheet > .drag-zone")
+    .locator(
+      ".design-sheet > .design-node > .drag-zone, .empty-design-sheet > .drag-zone",
+    )
     .first();
-  await page.locator(".designer-pane").evaluate((element) => {
-    element.scrollTop = 0;
-  });
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await resetDesignerScroll(page);
   const source = await item.boundingBox();
   const target = await zone.boundingBox();
   const pane = await page.locator(".designer-pane").boundingBox();

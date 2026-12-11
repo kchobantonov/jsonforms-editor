@@ -1,10 +1,10 @@
-import { test } from "node:test";
+import { test } from "vite-plus/test";
 import assert from "node:assert/strict";
-import { inspectorDefinition } from "../dist/editor/inspector/definition.js";
+import { inspectorDefinition } from "../src/lib/editor/inspector/definition.js";
 import {
   initialize,
   updateProperties,
-} from "../dist/editor/document/commands/index.js";
+} from "../src/lib/editor/document/commands/index.js";
 test("inspector exposes only implemented element/type properties", () => {
   const doc = initialize({
     schema: {
@@ -12,7 +12,12 @@ test("inspector exposes only implemented element/type properties", () => {
       properties: { active: { type: "boolean" }, text: { type: "string" } },
     },
   });
-  assert.ok(inspectorDefinition(doc, { type: "VerticalLayout", elements: [] }).fields.some(field => field.key === "layoutType"));
+  assert.ok(
+    inspectorDefinition(doc, {
+      type: "VerticalLayout",
+      elements: [],
+    }).fields.some((field) => field.key === "layoutType"),
+  );
   assert.equal(
     inspectorDefinition(doc, {
       type: "Control",
@@ -103,8 +108,17 @@ test("clearing an inspector label removes the authored override", () => {
 
 test("inspector patches preserve explicit empty labels and untouched properties", () => {
   const doc = initialize({
-    schema: { type: "object", properties: { text: { type: "string" } }, required: ["text"] },
-    uischema: { type: "Control", scope: "#/properties/text", label: false, options: { multi: true } },
+    schema: {
+      type: "object",
+      properties: { text: { type: "string" } },
+      required: ["text"],
+    },
+    uischema: {
+      type: "Control",
+      scope: "#/properties/text",
+      label: false,
+      options: { multi: true },
+    },
   });
   const unchanged = updateProperties(doc, [], {});
   assert.deepEqual(unchanged, doc);

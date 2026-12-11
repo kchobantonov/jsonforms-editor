@@ -139,6 +139,40 @@ The host can import relative external schema files as resources using their orig
 
 The reference host app must support multi-file selection and downloads in all target browsers; folder access and direct writes are progressive enhancements. Export a split set as a ZIP when directory writing is unavailable. Treat a multi-file save as a planned set of writes: detect external modifications, record partial failures, retain dirty status until all writes succeed, and permit retry. Browser filesystem writes are not inherently atomic. Recovery snapshots belong in IndexedDB and do not replace explicit saves.
 
+### VS Code form files
+
+The VS Code host uses a single `.form.json` format. Parts (`schema`, `uischema`,
+`data`, `config`, `uischemas`, and `i18n`) may be embedded at the top level or
+referenced by relative JSON paths in an optional `resources` mapping. A part
+cannot be both embedded and referenced, including references to missing files.
+Unknown top-level properties stay at the top level. No version field or `model`
+wrapper is required. This host format supersedes the separate project manifest.
+
+Both embedded `i18n` and `resources.i18n` supply the editor model's existing
+`translations` property; this adaptation also applies to Save As, which embeds
+all parts. The JSON Forms and editor APIs retain their existing names. Resource
+references are host-owned file associations and are removed before handing the
+model to the editor. They are distinct from the proposed in-memory schema `$ref`
+resource map in the reference-host design above.
+
+Saving preserves the location of each part. Removing a referenced part deletes
+its file but retains its reference so Undo and Save can recreate it. A missing
+referenced file leaves the part absent; malformed or empty referenced files are
+errors. Relative path restrictions, external-change detection, and multi-file
+rollback remain in force.
+
+To migrate `.form-project.json`, rename it to `.form.json`, move `model` fields to
+the top level, remove the manifest `version`, and retain `resources` (rename an
+older `files` mapping). Rename embedded or referenced `translations` keys to
+`i18n`; catalog filenames may remain arbitrary. Legacy project filenames and
+embedded `translations` are rejected with migration guidance.
+
+Executable regressions in the VS Code host's `tests/project.test.ts` cover mixed
+embedded/referenced forms, i18n conversion, unchanged bytes, saving,
+deletion/restoration, duplicate sources, and invalid paths. `tests/integration.ts`
+exercises embedded and referenced forms through the custom document and web
+component, including Save As and native Undo/Redo/Save.
+
 ## 3. State and synchronization
 
 ```mermaid
@@ -403,17 +437,17 @@ an unchecked, unauthored setting does not activate the dot.
 through document commands, preserving unrelated schema keywords and UI options.
 Invalid inspector values are not committed. Initial supported properties are:
 
-| Element | Inspector properties |
-| --- | --- |
-| Control | Label; schema title/description; read-only; required for named properties |
-| String control | Multiline; minimum/maximum length, pattern, format |
-| Number/integer control | Minimum, maximum, multipleOf |
-| Array control | Minimum/maximum items, uniqueItems |
-| Object control | Minimum/maximum properties |
-| Group | Label; collapsible, initially collapsed, show data indicator |
-| Category | Label |
-| Label | Text |
-| Button | Label, action name |
+| Element                                          | Inspector properties                                                      |
+| ------------------------------------------------ | ------------------------------------------------------------------------- |
+| Control                                          | Label; schema title/description; read-only; required for named properties |
+| String control                                   | Multiline; minimum/maximum length, pattern, format                        |
+| Number/integer control                           | Minimum, maximum, multipleOf                                              |
+| Array control                                    | Minimum/maximum items, uniqueItems                                        |
+| Object control                                   | Minimum/maximum properties                                                |
+| Group                                            | Label; collapsible, initially collapsed, show data indicator              |
+| Category                                         | Label                                                                     |
+| Label                                            | Text                                                                      |
+| Button                                           | Label, action name                                                        |
 | VerticalLayout, HorizontalLayout, Categorization | No unsupported label field; use JSON Model for advanced options and rules |
 
 Multiline is not exposed or changed for boolean/number controls. General JSON
@@ -530,10 +564,9 @@ language remains independently controlled by the host.
 
 The proposed next horizontal-layout enhancement is documented in
 [Horizontal layout sizing](../../../jsonforms-svelte/docs/renderers/layouts.md#horizontallayout): per-placement
-`options.columns` (Auto or 2–16), shared sizing across the canvas and renderer
+`options.layout.span` (Auto or 1–gridColumns, default grid 16), shared sizing across the canvas and renderer
 sets, with fixed fractions of the entire row rather than normalized weights.
 This proposal is not implemented by the current equal-width layout renderers.
-
 
 ### Declaring languages and editing all translations
 
@@ -625,7 +658,7 @@ Schema authoring supports a single JSON Schema type or a union such as `["string
 
 The proposed [Rules editor and canvas indicator](./rule-editor.md) defines a dedicated collapsible JSON Forms-driven Properties section, explicit Apply/Revert rule drafts, and a persistent branch icon on UI elements that own a rule. The required asterisk remains reserved for required fields. Rules belong to UI occurrences; unplaced schema fields do not expose this section. The initial rule builder is implemented; the linked document distinguishes delivered behavior from advanced follow-up work.
 
-The Rules design targets all six effects in the installed JSON Forms 3.8.0, including READONLY and WRITABLE. Editor-specific native Svelte renderers register through `editor/inspector/renderers/index.ts` and are composed with shared shadcn renderers for the Properties JsonForms instance; see the [inspector custom renderer registry](./rule-editor.md#inspector-custom-renderer-registry). This registry is used by the implemented Rules inspector renderer.
+The Rules design targets all six effects in the installed JSON Forms 3.9.0-alpha.4, including READONLY and WRITABLE. Editor-specific native Svelte renderers register through `editor/inspector/renderers/index.ts` and are composed with shared shadcn renderers for the Properties JsonForms instance; see the [inspector custom renderer registry](./rule-editor.md#inspector-custom-renderer-registry). This registry is used by the implemented Rules inspector renderer.
 
 The inspector registry includes `SchemaTypeRenderer`, selected by `options.editorControl: "schema-type"`. It uses shared shadcn Select components with a multiple selection for array-valued inspector fields and a single selection for string-valued fields. `options.multiple: false` also restricts an array-valued projection to one choice. The Types field uses the array projection; document commands serialize one selected type as a string and several as a union array. Empty selection is rejected, and the widget respects visibility, read-only state and JSON Forms change dispatch.
 

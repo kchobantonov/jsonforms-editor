@@ -56,7 +56,7 @@ The additional design is the preferred implementation blueprint, including §12 
 
 | Existing source                                                                          | Use in the editor                                                                                                                            |
 | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm-workspace.yaml`                                                                    | Existing `apps/*` and `packages/*` workspace, JSON Forms catalog currently `^3.8.0`                                                          |
+| `pnpm-workspace.yaml`                                                                    | Existing `apps/*` and `packages/*` workspace, JSON Forms catalog currently `3.9.0-alpha.4`                                                   |
 | `apps/jsonforms-svelte-shadcn-demo/package.json`                                         | Svelte 5, SvelteKit/Vite, Tailwind 4, shadcn, Monaco, and testing conventions                                                                |
 | `packages/jsonforms-svelte-demo-common/src/lib/core/monaco.ts`                           | Existing Vite worker configuration; extract/share narrowly or reproduce the small browser bootstrap without importing the whole demo library |
 | `packages/jsonforms-svelte-shadcn/src/lib/layouts/`                                      | Base layout, array, categorization, and stepper runtime behavior                                                                             |

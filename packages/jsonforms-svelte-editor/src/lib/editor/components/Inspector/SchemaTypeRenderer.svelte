@@ -54,9 +54,29 @@
   }
 </script>
 
+{#snippet contents(label: string)}
+  <Select.Trigger
+    {id}
+    class="w-full"
+    aria-label={binding.control.label || i18n.t("Type")}
+    aria-invalid={!!binding.control.errors}
+  >
+    {label || i18n.t("Select a type")}
+  </Select.Trigger>
+  <Select.Content portalProps={{ to: target?.() }}>
+    {#each types as type}<Select.Item value={type} label={type}
+        >{type}</Select.Item
+      >{/each}
+  </Select.Content>
+{/snippet}
+
 {#if binding.control.visible}
-  <Field.Field class="schema-type-editor" data-invalid={!!binding.control.errors}>
-    <Field.Label for={id}>{binding.control.label || i18n.t("Type")}</Field.Label>
+  <Field.Field
+    class="schema-type-editor"
+    data-invalid={!!binding.control.errors}
+  >
+    <Field.Label for={id}>{binding.control.label || i18n.t("Type")}</Field.Label
+    >
     {#if multiple && arrayValue}
       <Select.Root
         type="multiple"
@@ -64,19 +84,7 @@
         onValueChange={update}
         {disabled}
       >
-        <Select.Trigger
-          {id}
-          class="w-full"
-          aria-label={binding.control.label || i18n.t("Type")}
-          aria-invalid={!!binding.control.errors}
-        >
-          {selected.join(" | ") || i18n.t("Select a type")}
-        </Select.Trigger>
-        <Select.Content portalProps={{ to: target?.() }}>
-          {#each types as type}<Select.Item value={type} label={type}
-              >{type}</Select.Item
-            >{/each}
-        </Select.Content>
+        {@render contents(selected.join(" | "))}
       </Select.Root>
     {:else}
       <Select.Root
@@ -85,22 +93,12 @@
         onValueChange={(value) => update(value ? [value] : [])}
         {disabled}
       >
-        <Select.Trigger
-          {id}
-          class="w-full"
-          aria-label={binding.control.label || i18n.t("Type")}
-          aria-invalid={!!binding.control.errors}
-        >
-          {selected[0] || i18n.t("Select a type")}
-        </Select.Trigger>
-        <Select.Content portalProps={{ to: target?.() }}>
-          {#each types as type}<Select.Item value={type} label={type}
-              >{type}</Select.Item
-            >{/each}
-        </Select.Content>
+        {@render contents(selected[0] ?? "")}
       </Select.Root>
     {/if}
-    {#if binding.control.description}<p class="muted">{binding.control.description}</p>{/if}
+    {#if binding.control.description}<p class="muted">
+        {binding.control.description}
+      </p>{/if}
     {#if binding.control.errors}<p role="alert">
         {binding.control.errors}
       </p>{/if}

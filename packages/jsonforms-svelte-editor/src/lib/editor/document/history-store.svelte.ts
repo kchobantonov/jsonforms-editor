@@ -85,23 +85,46 @@ export function createSession(
     });
   }
   return {
-    get previewData() { return previewData; },
-    set previewData(value: unknown) { previewData = value; },
-    get ruleDraftActive() { return ruleDraft; },
-    get ruleFocus() { return ruleFocus; },
-    openRule(path: number[]) { if (ruleDraft) return; selected = path; explicitSelection = true; schemaSelection = undefined; ruleFocus++; },
-    setRuleDraft(value: boolean) { ruleDraft = value; },
+    get previewData() {
+      return previewData;
+    },
+    set previewData(value: unknown) {
+      previewData = value;
+    },
+    get ruleDraftActive() {
+      return ruleDraft;
+    },
+    get ruleFocus() {
+      return ruleFocus;
+    },
+    openRule(path: number[]) {
+      if (ruleDraft) return;
+      selected = path;
+      explicitSelection = true;
+      schemaSelection = undefined;
+      ruleFocus++;
+    },
+    setRuleDraft(value: boolean) {
+      ruleDraft = value;
+    },
     saveRule(rule: unknown) {
       const next = setRule(document, selected, rule);
-      ruleDraft = false; commit(next);
+      ruleDraft = false;
+      commit(next);
     },
     editSchema(edit: SchemaEdit) {
       if (locked) throw new Error("Apply or revert the source draft first.");
       const next = editSchema(document, edit);
-      schemaSelection = edit.action === "rename"
-        ? edit.pointer.slice(0, edit.pointer.lastIndexOf("/") + 1) + escapePointer(edit.name!.trim())
+      schemaSelection =
+        edit.action === "rename"
+          ? edit.pointer.slice(0, edit.pointer.lastIndexOf("/") + 1) +
+            escapePointer(edit.name!.trim())
+          : undefined;
+      const placement = schemaSelection
+        ? schemaOccurrences(designRoot(next)).find(
+            (item) => item.scope === schemaSelection,
+          )
         : undefined;
-      const placement = schemaSelection ? schemaOccurrences(designRoot(next)).find(item => item.scope === schemaSelection) : undefined;
       selected = placement?.path ?? [];
       explicitSelection = !!placement;
       commit(next);
@@ -153,7 +176,9 @@ export function createSession(
         payload: { kind: "canvas-node", elementId: elementId(child) },
       }));
     },
-    get layout() { return designRoot(document); },
+    get layout() {
+      return designRoot(document);
+    },
     get document() {
       return document;
     },
@@ -189,7 +214,8 @@ export function createSession(
         !locked &&
         selected.length > 0 &&
         selected.at(-1)! <
-          (at(designRoot(document), selected.slice(0, -1)).elements?.length ?? 0) -
+          (at(designRoot(document), selected.slice(0, -1)).elements?.length ??
+            0) -
             1
       );
     },
@@ -239,7 +265,12 @@ export function createSession(
       if (locked || dragging) return;
       attempt(() => {
         const path = pathFor(designRoot(document), id);
-        if (!path?.length || at(designRoot(document), path.slice(0, -1)).type !== "HorizontalLayout") return;
+        if (
+          !path?.length ||
+          at(designRoot(document), path.slice(0, -1)).type !==
+            "HorizontalLayout"
+        )
+          return;
         const next = updateProperties(document, path, { columns });
         selected = path;
         explicitSelection = true;

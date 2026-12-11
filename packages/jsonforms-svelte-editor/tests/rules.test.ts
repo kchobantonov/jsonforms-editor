@@ -1,14 +1,14 @@
-import { test } from "node:test";
+import { test } from "vite-plus/test";
 import assert from "node:assert/strict";
-import { initialize } from "../dist/editor/document/commands/index.js";
+import { initialize } from "../src/lib/editor/document/commands/index.js";
 import {
   effects,
   setRule,
   validateRule,
   visualRule,
   fromVisual,
-} from "../dist/editor/rules/model.js";
-import { ruleMatch } from "../dist/editor/rules/evaluation.js";
+} from "../src/lib/editor/rules/model.js";
+import { ruleMatch } from "../src/lib/editor/rules/evaluation.js";
 const doc = initialize({
   schema: { type: "object", properties: { country: { type: "string" } } },
   uischema: {

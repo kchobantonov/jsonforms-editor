@@ -1,14 +1,34 @@
+import { resolveGridColumns } from "@chobantonov/jsonforms-svelte-renderer-common";
 import { resolveSchema, type JsonSchema } from "@jsonforms/core";
 import { applyChoiceProperties } from "../../inspector/choices.js";
 import { applyTranslations } from "../../inspector/translations.js";
 import { parseSchemaValue } from "../../inspector/json-values.js";
 import { jsonSchemaFields } from "../../inspector/advanced.js";
 import { schemaFields, optionFields } from "../../inspector/fields.js";
-import { transferIdentities } from "../identity.js";
+import { clone, object, type ObjectValue } from "../value.js";
+export { clone, object, type ObjectValue } from "../value.js";
 import type { InitialForm, JsonValue } from "../types.js";
-export type ObjectValue = { [key: string]: JsonValue };
 export type Node = ObjectValue & { type: string; elements?: Node[] };
 export type Document = InitialForm & { uischema?: Node };
+function assertSchemaTypes(types: unknown): asserts types is string[] {
+  if (
+    !Array.isArray(types) ||
+    !types.length ||
+    types.some(
+      (type) =>
+        ![
+          "string",
+          "number",
+          "integer",
+          "boolean",
+          "object",
+          "array",
+          "null",
+        ].includes(type),
+    )
+  )
+    throw new Error("Choose at least one schema type.");
+}
 const emptyRoots = new WeakMap<Document, Node>();
 /** A transient drop target; never serialized until a visual element is inserted. */
 export function designRoot(document: Document): Node {
@@ -20,15 +40,6 @@ export function designRoot(document: Document): Node {
   }
   return root;
 }
-export const clone = <T>(value: T): T => {
-  const copy = JSON.parse(JSON.stringify(value));
-  transferIdentities(value, copy);
-  return copy;
-};
-export const object = (value: unknown): ObjectValue =>
-  value !== null && typeof value === "object" && !Array.isArray(value)
-    ? (value as ObjectValue)
-    : {};
 export const escapePointer = (value: string) =>
   value.replace(/~/g, "~0").replace(/\//g, "~1");
 /** Resolve explicit pointers first so property edits keep the original schema object. */
@@ -40,7 +51,11 @@ function schemaAtScope(schema: unknown, scope: unknown): unknown {
     let value: unknown = schema;
     for (const part of pointer.slice(2).split("/")) {
       const key = part.replace(/~1/g, "/").replace(/~0/g, "~");
-      if (value === null || typeof value !== "object" || !Object.hasOwn(value, key)) {
+      if (
+        value === null ||
+        typeof value !== "object" ||
+        !Object.hasOwn(value, key)
+      ) {
         value = undefined;
         break;
       }
@@ -168,7 +183,14 @@ export function addPreset(
 ): Document {
   if (preset === "Image View") preset = "ImageView";
   if (["Separator", "Spacer", "ImageView"].includes(preset))
-    return insert(doc, target, { type: preset, ...(preset === "Spacer" ? { options: { height: 32 } } : preset === "ImageView" ? { options: { src: "", alt: "" } } : {}) });
+    return insert(doc, target, {
+      type: preset,
+      ...(preset === "Spacer"
+        ? { size: 32 }
+        : preset === "ImageView"
+          ? { src: "", alt: "" }
+          : {}),
+    });
   if (preset === "Label")
     return insert(doc, target, { type: "Label", text: "Text" });
   if (preset === "Button")
@@ -213,13 +235,20 @@ export function addPreset(
   };
   if (["Select", "Radio group", "Checkbox group"].includes(preset)) {
     const choices = { type: "string", enum: ["Option 1", "Option 2"] };
-    properties[key] = preset === "Checkbox group" ? { type: "array", uniqueItems: true, items: choices } : choices;
+    properties[key] =
+      preset === "Checkbox group"
+        ? { type: "array", uniqueItems: true, items: choices }
+        : choices;
   }
   schema.properties = properties;
   return insert(next, target, {
     type: "Control",
     scope: `#/properties/${escapePointer(key)}`,
-    ...(preset === "textarea" ? { options: { multi: true } } : preset === "Radio group" ? { options: { format: "radio" } } : {}),
+    ...(preset === "textarea"
+      ? { options: { multi: true } }
+      : preset === "Radio group"
+        ? { options: { format: "radio" } }
+        : {}),
   });
 }
 export function updateProperties(
@@ -237,24 +266,35 @@ export function updateProperties(
     node = at(designRoot(next), path);
   const schema =
     node.scope === "#" ? object(next.schema) : resolve(next.schema, node.scope);
-  if ("layoutType" in data && ["VerticalLayout", "HorizontalLayout"].includes(node.type)) {
-    if (!["VerticalLayout", "HorizontalLayout"].includes(String(data.layoutType))) throw new Error("Choose a layout type.");
+  if (
+    "layoutType" in data &&
+    ["VerticalLayout", "HorizontalLayout"].includes(node.type)
+  ) {
+    if (
+      !["VerticalLayout", "HorizontalLayout"].includes(String(data.layoutType))
+    )
+      throw new Error("Choose a layout type.");
     node.type = String(data.layoutType);
   }
   let changedChoiceSchema = false;
-  if (node.type === "Control") for (const [key, keyword] of Object.entries(jsonSchemaFields)) {
-    if (!(key in data)) continue;
-    const value = data[key] === undefined || data[key] === "" ? undefined : parseSchemaValue(key, String(data[key])) as JsonValue;
-    if (JSON.stringify(schema[keyword]) === JSON.stringify(value)) continue;
-    if (["enum", "oneOf", "items"].includes(keyword)) changedChoiceSchema = true;
-    if (value === undefined) delete schema[keyword]; else schema[keyword] = value;
-  }
+  if (node.type === "Control")
+    for (const [key, keyword] of Object.entries(jsonSchemaFields)) {
+      if (!(key in data)) continue;
+      const value =
+        data[key] === undefined || data[key] === ""
+          ? undefined
+          : (parseSchemaValue(key, String(data[key])) as JsonValue);
+      if (JSON.stringify(schema[keyword]) === JSON.stringify(value)) continue;
+      if (["enum", "oneOf", "items"].includes(keyword))
+        changedChoiceSchema = true;
+      if (value === undefined) delete schema[keyword];
+      else schema[keyword] = value;
+    }
   if (node.type === "Control" && "schemaTypes" in data) {
     const types = data.schemaTypes;
     if (types === undefined) delete schema.type;
     else {
-      if (!Array.isArray(types) || !types.length || types.some((type) => !["string", "number", "integer", "boolean", "object", "array", "null"].includes(type)))
-        throw new Error("Choose at least one schema type.");
+      assertSchemaTypes(types);
       const unique = [...new Set(types)];
       schema.type = unique.length === 1 ? unique[0] : unique;
       if (!unique.includes("string")) {
@@ -265,9 +305,13 @@ export function updateProperties(
   }
   if (node.type === "Control" && "itemTypes" in data) {
     const types = data.itemTypes;
-    if (types !== undefined && (!Array.isArray(types) || !types.length || types.some(type => !["string", "number", "integer", "boolean", "object", "array", "null"].includes(type))))
-      throw new Error("Choose at least one schema type.");
-    if (schema.items !== undefined && (typeof schema.items !== "object" || Array.isArray(schema.items) || schema.items === null))
+    if (types !== undefined) assertSchemaTypes(types);
+    if (
+      schema.items !== undefined &&
+      (typeof schema.items !== "object" ||
+        Array.isArray(schema.items) ||
+        schema.items === null)
+    )
       throw new Error("Edit boolean or tuple items in Advanced.");
     const items = object(schema.items);
     const previousType = JSON.stringify(items.type);
@@ -296,21 +340,50 @@ export function updateProperties(
     else delete node.options;
   }
   if ("columns" in data) {
-    if (data.columns !== undefined && data.columns !== null && data.columns !== "auto" && !(typeof data.columns === "number" && Number.isInteger(data.columns) && data.columns >= 2 && data.columns <= 16)) throw new Error("Columns must be Auto or an integer from 2 through 16.");
+    const parent = path.length
+      ? at(designRoot(next), path.slice(0, -1))
+      : undefined;
+    const grid = resolveGridColumns(object(parent?.options), next.config);
+    if (
+      data.columns !== undefined &&
+      data.columns !== null &&
+      data.columns !== "auto" &&
+      !(
+        typeof data.columns === "number" &&
+        Number.isInteger(data.columns) &&
+        data.columns >= 1 &&
+        data.columns <= grid
+      )
+    )
+      throw new Error(
+        `Columns must be Auto or an integer from 1 through ${grid}.`,
+      );
     const options = object(node.options);
-    if (typeof data.columns === "number") options.columns = data.columns;
-    else delete options.columns;
+    const layout = object(options.layout);
+    if (typeof data.columns === "number") layout.span = data.columns;
+    else delete layout.span;
+    if (Object.keys(layout).length) options.layout = layout;
+    else delete options.layout;
     if (Object.keys(options).length) node.options = options;
     else delete node.options;
   }
-  applyChoiceProperties(schema, node, changedChoiceSchema ? { choiceWidget: data.choiceWidget } : data);
-  const presentationKeys = node.type === "Spacer" ? ["height"] : node.type === "ImageView" ? ["src", "alt"] : [];
-  for (const key of presentationKeys) if (key in data) {
-    const options = object(node.options);
-    if (data[key] === undefined) delete options[key];
-    else options[key] = data[key] as JsonValue;
-    node.options = options;
-  }
+  applyChoiceProperties(
+    schema,
+    node,
+    changedChoiceSchema ? { choiceWidget: data.choiceWidget } : data,
+  );
+  const presentationKeys =
+    node.type === "Spacer"
+      ? ["height"]
+      : node.type === "ImageView"
+        ? ["src", "alt"]
+        : [];
+  for (const key of presentationKeys)
+    if (key in data) {
+      const target = key === "height" ? "size" : key;
+      if (data[key] === undefined) delete node[target];
+      else node[target] = data[key] as JsonValue;
+    }
   applyTranslations(next, node, data);
   const labelKey = node.type === "Label" ? "text" : "label";
   if (
@@ -340,7 +413,11 @@ export function updateProperties(
     const parent = resolve(next.schema, parts.slice(0, -2).join("/") || "#");
     const owner = parts.length === 3 ? object(next.schema) : parent;
     const name = encoded.replace(/~1/g, "/").replace(/~0/g, "~");
-    if ("required" in data && parts.at(-2) === "properties" && name in object(owner.properties)) {
+    if (
+      "required" in data &&
+      parts.at(-2) === "properties" &&
+      name in object(owner.properties)
+    ) {
       const required = Array.isArray(owner.required) ? owner.required : [];
       if (data.required && !required.includes(name))
         owner.required = [...required, name];

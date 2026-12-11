@@ -4,33 +4,40 @@ A VS Code custom editor using this workspace's Svelte editor webcomponent and Sv
 
 ## Open a form
 
-- Open `person.form.json` for a bundled form model. Empty or whitespace-only files open as blank forms; saving writes a valid JSON model. Optional properties include `schema`, `uischema`, `data`, `uischemas`, `config`, and `translations`. Additional model properties are preserved. Schema-only and data-only models use JSON Forms' generated preview.
-- For `person.schema.json`, `person.uischema.json`, `person.data.json`, etc., right-click a part and select **JSON Forms Svelte Editor: Open in Designer**. The command discovers matching siblings and offers to save a `person.form-project.json` manifest. Reopening any sibling uses that manifest.
-- For different filenames, select the files in Explorer and choose **Create Project from JSON Files…**. Known suffixes identify roles; otherwise a picker asks what each file contains. Save the manifest in a directory containing all selected files, including subdirectories.
+- Open `person.form.json` for a form with embedded parts, referenced parts, or a mixture. Empty or whitespace-only files open as blank forms; saving writes valid JSON. Optional embedded properties include `schema`, `uischema`, `data`, `uischemas`, `config`, and `i18n`. Additional model properties are preserved. Schema-only and data-only models use JSON Forms' generated preview.
+- For `person.schema.json`, `person.uischema.json`, `person.data.json`, `person.i18n.json`, etc., right-click a part and select **JSON Forms Svelte Editor: Open in Designer**. The command discovers matching siblings and offers to save a `person.form.json` with resource references. Reopening a conventional sibling uses that form.
+- For different filenames, select the files in Explorer and choose **Create Project from JSON Files…**. Known suffixes identify roles; otherwise a picker asks what each file contains. Save the form in a directory containing all selected files, including subdirectories.
 
-The manifest makes associations persistent and reviewable rather than guessing from JSON contents. The designer automatically opens `.form.json` and `.form-project.json`; individual schema/data files retain their normal JSON editor unless you use the command. Use **Reopen Editor With → Text Editor** when you want the source.
+The designer automatically opens `.form.json`; individual schema/data files retain their normal JSON editor unless you use the command. Use **Reopen Editor With → Text Editor** when you want the source.
 
 ```json
 {
-  "version": 1,
-  "files": {
-    "schema": "person.schema.json",
+  "schema": {
+    "type": "object",
+    "properties": { "name": { "type": "string" } }
+  },
+  "data": { "name": "Ada" },
+  "resources": {
     "uischema": "layouts/person.json",
-    "data": "samples/example.json",
-    "config": "person.config.json"
+    "config": "person.config.json",
+    "i18n": "person.i18n.json"
   }
 }
 ```
 
-Paths are relative JSON paths within the manifest's directory. Duplicate mappings, absolute paths, parent-directory paths, and mapping the manifest itself are rejected. A missing mapped file means that part is undefined. Missing optional files are created only when their part is authored and saved. Removing a part deletes its mapped file on Save; Undo then Save recreates it. An empty UI schema object is not a substitute for an omitted UI schema.
+Each part is either embedded at the top level or referenced in `resources`; supplying both is an error, even if the referenced file is missing. References support `schema`, `uischema`, `data`, `uischemas`, `config`, and `i18n`. The embedded `i18n` field and referenced `.i18n.json` files contain the same locale-to-catalog map. The host adapts these to the editor API's existing `translations` property; files use `i18n` exclusively.
 
-The creation command maps other absent parts to conventional filenames, provided those filenames are unused. Parts not mapped in `files`, and additional model properties, live in an optional inline `model` object in the manifest. A part cannot be both inline and mapped. This also lets a project intentionally mix file-backed and inline model parts.
+Paths are relative JSON paths within the form's directory. Duplicate mappings, absolute paths, parent-directory paths, and mapping the form itself are rejected. A missing mapped file means that part is undefined. Missing optional files are created only when their part is authored and saved. Removing a part deletes its mapped file on Save; Undo then Save recreates it. An empty UI schema object is not a substitute for an omitted UI schema.
+
+Saving keeps embedded parts in `.form.json` and referenced parts in their respective files. The creation command maps other absent parts to conventional filenames, provided those filenames are unused. Parts without references and additional model properties remain embedded at the top level, without a `model` wrapper or required version field.
+
+The earlier `.form-project.json` format is replaced by `.form.json`. To migrate, rename the file, move properties from `model` to the top level, remove the manifest's `version`, and retain the `resources` mapping (rename an older `files` mapping to `resources`). Rename embedded `translations` or a `translations` reference key to `i18n`. Referenced filenames can remain arbitrary.
 
 ## Save, history, and source changes
 
-VS Code owns the custom document's dirty state and Undo/Redo stack. Designer changes enter that stack, including root removal and edits to schema, UI schema, and form input data. Save / Save All writes the bundled model or every changed associated file. Keyboard shortcuts inside the webview forward to VS Code; Undo/Redo restores the editor from the corresponding model snapshot. Preview interaction alone is not a document edit; use Form Input to change saved sample data.
+VS Code owns the custom document's dirty state and Undo/Redo stack. Designer changes enter that stack, including root removal and edits to schema, UI schema, and form input data. Save / Save All writes the form and every changed associated file. Keyboard shortcuts inside the webview forward to VS Code; Undo/Redo restores the editor from the corresponding model snapshot. Preview interaction alone is not a document edit; use Form Input to change saved sample data.
 
-Save As exports a self-contained `.form.json` model. Revert reloads all source files. Applied model edits support VS Code backup/hot exit. The **Open Source Files** command opens the project's files beside the designer after edits have been saved or reverted.
+Save As exports a self-contained `.form.json` with embedded parts and `i18n`. Revert reloads all source files. Applied model edits support VS Code backup/hot exit. The **Open Source Files** command opens the project's files beside the designer after edits have been saved or reverted.
 
 Source and rule panels have their own Apply/Revert drafts. Apply these before Save, native Undo/Redo, closing, or restarting VS Code. Pending drafts mark the custom document dirty, and save/backup is rejected with an explanatory message; unapplied panel drafts are not serialized in backups. Do not force-quit with an unapplied draft.
 
@@ -77,12 +84,11 @@ The installable artifact is `apps/jsonforms-svelte-editor-vscode/dist/jsonforms-
 
 ### Git comparisons
 
-The extension contributes `workbench.diffEditorAssociations` defaults for `*.form.json` and `*.form-project.json` so comparisons use the JSON text diff editor while ordinary opens use the designer. An explicit user/workspace association takes precedence. If an existing association still opens the designer, set these entries in VS Code settings:
+The extension contributes `workbench.diffEditorAssociations` defaults for `*.form.json` so comparisons use the JSON text diff editor while ordinary opens use the designer. An explicit user/workspace association takes precedence. If an existing association still opens the designer, set these entries in VS Code settings:
 
 ```json
 "workbench.diffEditorAssociations": {
-  "*.form.json": "default",
-  "*.form-project.json": "default"
+  "*.form.json": "default"
 }
 ```
 

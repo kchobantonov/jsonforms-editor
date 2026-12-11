@@ -2,7 +2,7 @@
   import Languages from "@lucide/svelte/icons/languages";
   import IconAction from "../shared/IconAction.svelte";
   import * as Dialog from "@jsonforms-svelte-shadcn-ui/dialog/index.js";
-  import Button from "@jsonforms-svelte-shadcn-ui/button/button.svelte";
+  import DialogActions from "../shared/DialogActions.svelte";
   import Input from "@jsonforms-svelte-shadcn-ui/input/input.svelte";
   import Label from "@jsonforms-svelte-shadcn-ui/label/label.svelte";
   import { getContext } from "svelte";
@@ -60,14 +60,12 @@
         <Label for={id}>{i18n.t("Language code")}</Label>
         <Input {id} bind:value={locale} required />
       </div>
-      {#if error}<p role="alert">{error}</p>{/if}
-      <Dialog.Footer
-        ><Button type="button" variant="outline" onclick={() => (open = false)}
-          >{i18n.t("Cancel")}</Button
-        ><Button type="submit" disabled={session.locked}
-          >{i18n.t("Add language")}</Button
-        ></Dialog.Footer
-      >
+      <DialogActions
+        {error}
+        locked={session.locked}
+        submitLabel={i18n.t("Add language")}
+        oncancel={() => (open = false)}
+      />
     </form>
   </Dialog.Content>
 </Dialog.Root>

@@ -12,19 +12,19 @@ A schema field with no UI occurrence has no Rules section. For a field used seve
 
 With no rule, show a localized **Add rule** action. Opening the section or pressing Add starts a local draft; it must not save a default rule automatically. With a rule, show a short summary such as “Show when Country equals Bulgaria”, the visual editor, a JSON toggle, and a trash icon with a Remove rule tooltip. Removing a rule supports Undo/Redo as one document command. Incomplete drafts offer Discard/Keep editing through a shadcn dialog.
 
-JSON Forms stores one `rule` per UI element, with one effect and a condition. Do not imply that several independent effects can be added to the same element. The supported effects are SHOW, HIDE, ENABLE, DISABLE, READONLY and WRITABLE; a schema-based condition validates data at its scope. A missing scoped value can match unless `failWhenUndefined` is true. The installed `@jsonforms/core` 3.8.0 declares all six effects and implements `evalReadonly`; the [upstream RuleEffect definition](https://github.com/eclipsesource/jsonforms/blob/master/packages/core/src/models/uischema.ts) agrees. The prose rules guide omits READONLY/WRITABLE, so use the installed enum and runtime as the implementation contract.
+JSON Forms stores one `rule` per UI element, with one effect and a condition. Do not imply that several independent effects can be added to the same element. The supported effects are SHOW, HIDE, ENABLE, DISABLE, READONLY and WRITABLE; a schema-based condition validates data at its scope. A missing scoped value can match unless `failWhenUndefined` is true. The installed `@jsonforms/core` 3.9.0-alpha.4 declares all six effects and implements `evalReadonly`; the [upstream RuleEffect definition](https://github.com/eclipsesource/jsonforms/blob/master/packages/core/src/models/uischema.ts) agrees. The prose rules guide omits READONLY/WRITABLE, so use the installed enum and runtime as the implementation contract.
 
 ## Visual controls
 
 Use JSON Schema/UI schema definitions for the inspector controls, with registered native Svelte editor renderers only where the scope picker or condition tree requires them. Compose those specialized controls from shared shadcn components. Do not create an independent handwritten property form.
 
-| Control | Behavior |
-| --- | --- |
-| Effect | Required single select: Show, Hide, Enable, Disable, Read only, Writable. Display the stored effect as the summary verb. |
-| Field/context | Searchable schema-tree picker, including objects and arrays, plus “Entire form”. Display friendly names and retain an escaped schema pointer. |
-| Condition | Type-aware operator and value controls; an explicit JSON option handles arbitrary schema conditions. |
+| Control        | Behavior                                                                                                                                                      |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Effect         | Required single select: Show, Hide, Enable, Disable, Read only, Writable. Display the stored effect as the summary verb.                                      |
+| Field/context  | Searchable schema-tree picker, including objects and arrays, plus “Entire form”. Display friendly names and retain an escaped schema pointer.                 |
+| Condition      | Type-aware operator and value controls; an explicit JSON option handles arbitrary schema conditions.                                                          |
 | Missing values | Checkbox “Do not match when the field is missing”, mapped to `failWhenUndefined`. Default true for new field conditions; preserve imported omission or false. |
-| Preview result | Separate read-only status: Matches, Does not match, or Cannot evaluate. Never confuse matching with visibility/enabled state. |
+| Preview result | Separate read-only status: Matches, Does not match, or Cannot evaluate. Never confuse matching with visibility/enabled state.                                 |
 
 The initial visual operators are equals (`const`), one of (`enum`), string pattern, and numeric minimum/maximum with inclusive/exclusive bounds. Values retain their JSON types: false is a boolean, zero is numeric, and null is distinct from an absent value. For union-typed properties, provide an explicit value-type choice. Restrict operators to compatible types without silently changing existing conditions.
 

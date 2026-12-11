@@ -1,18 +1,14 @@
+import { requestedIntegrations } from "./editor-page.ts";
+import { openEditor, selectOptions } from "./editor-page.ts";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { dragPalette } from "./drag-palette.ts";
 const browser = await chromium.launch();
 try {
-  for (const integration of process.env.EDITOR_INTEGRATION
-    ? [process.env.EDITOR_INTEGRATION]
-    : ["native", "webcomponent"]) {
-    const page = await browser.newPage({
+  for (const integration of requestedIntegrations()) {
+    const { page, errors } = await openEditor(browser, integration, {
       viewport: { width: 1800, height: 1100 },
     });
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(process.env.EDITOR_DEMO_URL ?? "http://127.0.0.1:4178");
-    await page.locator("#integration").selectOption(integration);
     const palette = page.getByRole("complementary", {
       name: "Components",
       exact: true,
@@ -40,17 +36,12 @@ try {
     await properties
       .getByRole("button", { name: "Field", exact: true })
       .waitFor();
-    const type = properties.getByRole("button", { name: "Type", exact: true });
+    const type = properties.getByRole("combobox", {
+      name: "Type",
+      exact: true,
+    });
     await type.click();
-    await page
-      .getByRole("listbox")
-      .getByRole("option", { name: "integer", exact: true })
-      .click();
-    await page
-      .getByRole("listbox")
-      .getByRole("option", { name: "string", exact: true })
-      .click();
-    await page.keyboard.press("Escape");
+    await selectOptions(page, "integer", "string");
     assert.equal(
       await properties
         .getByRole("button", { name: "Field", exact: true })
@@ -90,7 +81,7 @@ try {
       .locator(".design-sheet > .design-node > .node-heading .node-select")
       .click();
     await properties
-      .getByRole("button", { name: "Layout type", exact: true })
+      .getByRole("combobox", { name: "Layout type", exact: true })
       .click();
     await page
       .getByRole("listbox")
@@ -118,11 +109,9 @@ try {
     await properties
       .getByRole("button", { name: "Advanced", exact: true })
       .click();
-    const examples = properties
-      .locator('[data-slot="field"]')
-      .filter({
-        has: page.getByRole("textbox", { name: "Examples", exact: true }),
-      });
+    const examples = properties.locator('[data-slot="field"]').filter({
+      has: page.getByRole("textbox", { name: "Examples", exact: true }),
+    });
     await examples.getByRole("textbox").fill("{}");
     await examples
       .getByRole("button", { name: "Apply value", exact: true })

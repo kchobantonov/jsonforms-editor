@@ -39,7 +39,9 @@ const validate = ajv.compile(ruleSchema);
 export function validateRule(value: unknown) {
   if (!validate(value))
     throw new Error("Enter a valid effect, scope and condition schema.");
-  createAjv({ strict: false }).compile(object(object(value).condition).schema as object);
+  createAjv({ strict: false }).compile(
+    object(object(value).condition).schema as object,
+  );
 }
 export function setRule(
   doc: Document,
@@ -74,7 +76,15 @@ export function visualRule(rule: unknown) {
     return undefined;
   const entries = Object.entries(s);
   if (s.const !== null && typeof s.const === "object") return undefined;
-  if (Array.isArray(s.enum) && s.enum.some(value => (value !== null && typeof value === "object") || typeof value !== typeof (s.enum as unknown[])[0])) return undefined;
+  if (
+    Array.isArray(s.enum) &&
+    s.enum.some(
+      (value) =>
+        (value !== null && typeof value === "object") ||
+        typeof value !== typeof (s.enum as unknown[])[0],
+    )
+  )
+    return undefined;
 
   if (
     entries.length !== 1 ||

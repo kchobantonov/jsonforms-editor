@@ -1,23 +1,19 @@
+import { applyPastedModel } from "./editor-page.ts";
+import { openClipboardEditor } from "./editor-page.ts";
+import { trackChanges } from "./editor-page.ts";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import type {} from "./browser-types.ts";
 const browser = await chromium.launch();
 try {
   for (const integration of ["webcomponent", "native"]) {
-    const page = await browser.newPage({
-      viewport: { width: 1800, height: 1100 },
-      permissions: ["clipboard-read", "clipboard-write"],
-    });
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(process.env.EDITOR_DEMO_URL ?? "http://127.0.0.1:4178");
-    await page.locator("#integration").selectOption(integration);
+    const { page, errors } = await openClipboardEditor(browser, integration);
     await page.getByRole("button", { name: "JSON Model", exact: true }).click();
     const source = page.locator(".model-source");
     await source
       .locator(".monaco-editor")
       .click({ position: { x: 120, y: 30 } });
-    await page.keyboard.press("Control+A");
+    await page.keyboard.press("ControlOrMeta+A");
     const model = {
       schema: {
         type: "object",
@@ -56,22 +52,13 @@ try {
       (text) => navigator.clipboard.writeText(text),
       JSON.stringify(model),
     );
-    await page.keyboard.press("Control+V");
-    await source.getByRole("button", { name: "Apply", exact: true }).click();
-    await page.getByRole("button", { name: "JSON Model", exact: true }).click();
-    await page.evaluate(() => {
-      window.changes = [];
-      document
-        .querySelector("#editor-host")!
-        .addEventListener("document-change", (event) =>
-          window.changes.push((event as CustomEvent).detail),
-        );
-    });
+    await applyPastedModel(page, source);
+    await trackChanges(page);
     const tree = page.getByRole("tree", { name: "Schema", exact: true });
     const inspector = page.getByRole("complementary", { name: "Properties" });
     await tree.getByRole("button", { name: "unused", exact: true }).click();
     await inspector
-      .getByRole("button", { name: "Type", exact: true })
+      .getByRole("combobox", { name: "Type", exact: true })
       .waitFor();
     assert.equal(
       await inspector

@@ -1,9 +1,9 @@
-import { test } from "node:test";
+import { test } from "vite-plus/test";
 import assert from "node:assert/strict";
 import {
   schemaTree,
   visibleSchemaNodes,
-} from "../dist/editor/document/schema-tree.js";
+} from "../src/lib/editor/document/schema-tree.js";
 test("schema tree keeps draggable objects and arrays as parents with escaped child pointers", () => {
   const schema = {
     type: "object",

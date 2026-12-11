@@ -1,3 +1,4 @@
+import { resolveGridColumns } from "@chobantonov/jsonforms-svelte-renderer-common";
 import { fieldHelp } from "./help.js";
 import { advancedKeywords, jsonSchemaFields } from "./advanced.js";
 import { formLanguages } from "../i18n/form-languages.js";
@@ -94,12 +95,31 @@ export function inspectorDefinition(
             ],
           },
         },
-        ...(hasType("array") && (schema.items === undefined || (schema.items !== null && typeof schema.items === "object" && !Array.isArray(schema.items))) ? [{
-          ...field("itemTypes", "Items type", "array"),
-          minItems: 1,
-          uniqueItems: true,
-          items: { type: "string", enum: ["string", "number", "integer", "boolean", "object", "array", "null"] },
-        }] : []),
+        ...(hasType("array") &&
+        (schema.items === undefined ||
+          (schema.items !== null &&
+            typeof schema.items === "object" &&
+            !Array.isArray(schema.items)))
+          ? [
+              {
+                ...field("itemTypes", "Items type", "array"),
+                minItems: 1,
+                uniqueItems: true,
+                items: {
+                  type: "string",
+                  enum: [
+                    "string",
+                    "number",
+                    "integer",
+                    "boolean",
+                    "object",
+                    "array",
+                    "null",
+                  ],
+                },
+              },
+            ]
+          : []),
         field("schemaTitle", "Title"),
         field("schemaDescription", "Description"),
         field("schemaDefault", "Default value"),
@@ -238,7 +258,9 @@ export function inspectorDefinition(
       if (found) return found;
     }
   };
-  if (!schemaOnly && parentOf(document.uischema)?.type === "HorizontalLayout")
+  const parent = parentOf(document.uischema);
+  const grid = resolveGridColumns(object(parent?.options), document.config);
+  if (!schemaOnly && parent?.type === "HorizontalLayout")
     groups.push({
       label: "Layout",
       fields: [
@@ -248,9 +270,9 @@ export function inspectorDefinition(
           description: fieldHelp.columns,
           oneOf: [
             { const: "auto", title: "Auto" },
-            ...Array.from({ length: 15 }, (_, i) => ({
-              const: i + 2,
-              title: String(i + 2),
+            ...Array.from({ length: grid }, (_, i) => ({
+              const: i + 1,
+              title: String(i + 1),
             })),
           ],
         },
@@ -311,9 +333,12 @@ export function inspectorDefinition(
     } else if (key === "rule") value = node.rule;
     else if (key === "itemTypes") {
       const itemType = object(schema.items).type;
-      value = Array.isArray(itemType) ? itemType : typeof itemType === "string" ? [itemType] : undefined;
-    }
-    else if (key === "schemaTypes")
+      value = Array.isArray(itemType)
+        ? itemType
+        : typeof itemType === "string"
+          ? [itemType]
+          : undefined;
+    } else if (key === "schemaTypes")
       value = Array.isArray(type)
         ? type
         : typeof type === "string"
@@ -344,6 +369,9 @@ export function inspectorDefinition(
     else if (key === "label")
       value = node.type === "Label" ? node.text : node.label;
     else if (key === "action") value = node.action;
+    else if (node.type === "Spacer" && key === "height") value = node.size;
+    else if (node.type === "ImageView" && (key === "src" || key === "alt"))
+      value = node[key];
     else if (key === "required") {
       const parts = String(node.scope).split("/");
       const owner =
@@ -359,7 +387,7 @@ export function inspectorDefinition(
         value = true;
     } else if (key in schemaFields)
       value = schema[schemaFields[key as keyof typeof schemaFields]];
-    else if (key === "columns") value = options.columns ?? "auto";
+    else if (key === "columns") value = object(options.layout).span ?? "auto";
     else value = options[key];
     if (value !== undefined) data[key] = value;
   }
@@ -401,7 +429,7 @@ export function inspectorDefinition(
           ...(key in jsonSchemaFields
             ? { options: { editorControl: "json-value" } }
             : {}),
-          ...((key === "schemaTypes" || key === "itemTypes")
+          ...(key === "schemaTypes" || key === "itemTypes"
             ? { options: { editorControl: "schema-type", multiple: true } }
             : {}),
           ...(key === "rule" ? { options: { editorControl: "rule" } } : {}),

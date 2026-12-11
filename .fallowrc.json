@@ -1,0 +1,69 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  "minimumVersion": "3.52.0",
+  "entry": [
+    "apps/jsonforms-svelte-editor-vscode/webview/main.ts",
+    "packages/jsonforms-svelte-editor/src/lib/index.ts"
+  ],
+  "publicPackages": [
+    "@chobantonov/jsonforms-svelte-editor",
+    "@chobantonov/jsonforms-svelte-editor-webcomponent"
+  ],
+  "ignorePatterns": [
+    "packages/jsonforms-svelte-editor-webcomponent/src/components/ui/**"
+  ],
+  "supportEntry": [
+    "apps/jsonforms-svelte-editor-vscode/webview/main.css",
+    "apps/jsonforms-svelte-editor-vscode/tests/integration.ts",
+    "apps/jsonforms-svelte-editor-demo/tests/**/*.ts",
+    "packages/*/svelte.config.js",
+    "scripts/*.{mjs,ts}"
+  ],
+  "ignoreUnresolvedImports": [
+    "./workers.json",
+    "./renderer/jsonforms-svelte-shadcn.js"
+  ],
+  "workspaces": {
+    "settings": {
+      "packages/jsonforms-svelte-editor-webcomponent": {
+        "ignoreDependencies": [
+          "@lucide/svelte",
+          "@internationalized/date",
+          "bits-ui",
+          "clsx",
+          "tailwind-merge",
+          "tailwind-variants",
+          "paneforge",
+          "tailwindcss",
+          "runed",
+          "svelte-toolbelt"
+        ]
+      },
+      "apps/jsonforms-svelte-editor-demo": {
+        "ignoreDependencies": ["tailwindcss"]
+      },
+      "apps/jsonforms-svelte-editor-vscode": {
+        "ignoreDependencies": [
+          "@chobantonov/jsonforms-svelte-editor-webcomponent"
+        ]
+      }
+    }
+  },
+  "resolve": {
+    "conditions": ["svelte"]
+  },
+  "ignoreExports": [
+    {
+      "file": "packages/jsonforms-svelte-editor/src/lib/editor/EditorShell.svelte",
+      "exports": ["undo", "redo"]
+    }
+  ],
+  "overrides": [
+    {
+      "files": ["packages/jsonforms-svelte-editor/src/lib/Editor.svelte"],
+      "rules": {
+        "unrendered-components": "off"
+      }
+    }
+  ]
+}

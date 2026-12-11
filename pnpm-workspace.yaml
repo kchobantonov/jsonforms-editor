@@ -1,16 +1,83 @@
 packages:
-- packages/*
-- apps/*
-allowBuilds:
-  '@hugeicons/svelte': true
-  esbuild: true
-overrides:
-  jiti: 2.6.1
-  lightningcss: 1.30.2
+  - "packages/*"
+  - "apps/*"
+
+# Shared versions for the editor, applications, and Vite+ toolchain.
 catalog:
-  '@jsonforms/core': ^3.8.0
-  '@jsonforms/examples': ^3.8.0
-onlyBuiltDependencies:
-- esbuild
-- '@tailwindcss/oxide'
-- playwright
+  prettier: "^3.10.1"
+  prettier-plugin-svelte: "^4.2.0"
+  "@sveltejs/kit": "2.70.4"
+  "@changesets/cli": "^3.1.0"
+  "@chobantonov/jsonforms-svelte": "2.1.0"
+  "@chobantonov/jsonforms-svelte-renderer-common": "2.1.0"
+  "@chobantonov/jsonforms-svelte-shadcn": "2.1.0"
+  "@chobantonov/jsonforms-svelte-shadcn-webcomponent": "2.1.0"
+  "@internationalized/date": "^3.12.4"
+  "@jsonforms/core": "3.9.0-alpha.4"
+  "@jsonforms/examples": "3.9.0-alpha.4"
+  "@lucide/svelte": "^1.86.0"
+  "@sveltejs/package": "^3.0.3"
+  "@sveltejs/vite-plugin-svelte": "^7.3.2"
+  "@tailwindcss/vite": "4.3.5"
+  "@types/node": "^22.20.7"
+  "@types/vscode": "1.96.0"
+  "@vitest/coverage-v8": "5.1.1"
+  "@vscode/vsce": "^3.9.2"
+  "bits-ui": "2.20.0"
+  "clsx": "^2.1.1"
+  "dayjs": "^1.11.23"
+  "maska": "^3.2.2"
+  "esbuild": "^0.28.2"
+  "fallow": "3.52.0"
+  "monaco-editor": "0.55.1"
+  "runed": "0.37.1"
+  "svelte-toolbelt": "0.13.0"
+  "paneforge": "^1.0.2"
+  "playwright": "^1.65.2"
+  "publint": "^0.3.25"
+  "shadcn-svelte": "^1.8.2"
+  # Match the renderer workspace: optional-parameter syntax and action timing work on 5.54.1.
+  "svelte": "5.54.1"
+  "svelte-check": "^4.7.9"
+  "svelte2tsx": "0.7.64"
+  "svelte-dnd-action": "^0.9.81"
+  "tailwind-merge": "^3.7.3"
+  "tailwind-variants": "^4.1.0"
+  "tailwindcss": "4.3.5"
+  "typescript": "~6.0.3"
+  "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+  "vite-plugin-static-copy": "^4.1.1"
+  "vite-plus": "1.8.0"
+  "vitest": "5.1.1"
+catalogs:
+  peers:
+    svelte: "^5.49.2 <5.58.1"
+    tailwindcss: "^4.2.1"
+
+overrides:
+  # Align automatically installed renderer peers with the 2.0 runtime contract.
+  "dayjs": "catalog:"
+  "maska": "catalog:"
+  # Match the renderer compiler: esrap 2.4 emits optional TS markers on older Svelte ASTs.
+  "svelte@5.54.1>esrap": "2.2.3"
+  # Keep both Svelte declaration tools compatible with TypeScript 6.
+  "svelte2tsx": "catalog:"
+  "@sveltejs/kit": "catalog:"
+  "@jsonforms/core": "catalog:"
+  "vite@*": "catalog:"
+  "vitest@*": "catalog:"
+  jiti: 2.7.0
+  lightningcss: 1.33.0
+
+peerDependencyRules:
+  allowAny:
+    - vite
+    - vitest
+
+confirmModulesPurge: false
+
+allowBuilds:
+  "@hugeicons/svelte": true
+  "@tailwindcss/oxide": true
+  esbuild: true
+  playwright: true

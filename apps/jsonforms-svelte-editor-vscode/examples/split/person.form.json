@@ -1,11 +1,10 @@
 {
-  "version": 1,
-  "files": {
+  "resources": {
     "schema": "person.schema.json",
     "uischema": "person.uischema.json",
     "data": "sample-values.json",
     "config": "person.config.json",
-    "translations": "person.translations.json",
+    "i18n": "person.i18n.json",
     "uischemas": "person.uischemas.json"
   }
 }

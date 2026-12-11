@@ -1,5 +1,7 @@
 # JSON Forms Editor
 
+[![Coverage Status](https://coveralls.io/repos/github/kchobantonov/jsonforms-editor/badge.svg?branch=master)](https://coveralls.io/github/kchobantonov/jsonforms-editor?branch=master)
+
 Svelte 5 visual authoring workspace for JSON Forms.
 
 - Native editor: [packages/jsonforms-svelte-editor](packages/jsonforms-svelte-editor/README.md)
@@ -9,20 +11,20 @@ Svelte 5 visual authoring workspace for JSON Forms.
 
 ## Local setup
 
-Use Node 22 and pnpm 10. Renderer dependencies use release version `1.0.2`;
+Use Node 22.22+ within Node 22 and the pinned pnpm 10 version.
+The workspace uses [Vite+](https://viteplus.dev/guide/) for builds, unit tests, lint, and formatting.
+Shared dependency versions live in `pnpm-workspace.yaml`. Renderer dependencies use release version `1.0.2`;
 no sibling checkout is required. The demo loads examples from `@jsonforms/examples`.
 
 ```sh
-pnpm install
-pnpm build
-pnpm dev
+pnpm install --frozen-lockfile
+pnpm run build
+pnpm run dev
 ```
 
-Version 1.0.2 is the pending renderer release. Before it is published, use the
-packed-release rehearsal below; a normal registry install cannot resolve it yet.
-Regenerate and commit `pnpm-lock.yaml` with `pnpm install` after publication, then
-use `pnpm install --frozen-lockfile` in CI. The lockfile preserves the existing third-party resolutions; stale linked renderer
-entries have been removed. It must be regenerated against the registry after publication.
+Install the global Vite+ CLI to use `vp install` and `vp run` directly; the
+`pnpm run` commands also use the project-local Vite+ toolchain. See
+[development checks](docs/linting-and-formatting.md) for the catalog, Fallow, and formatter setup.
 
 ## Test unpublished renderer packages
 
@@ -43,13 +45,21 @@ temporary overrides and their generated lockfile stay in the isolated test direc
 ## Verification
 
 ```sh
-pnpm check
-pnpm test
+pnpm run check
+pnpm run test
+pnpm run test-cov
+pnpm exec fallow dead-code
+pnpm exec fallow dupes
 pnpm build:test
 pnpm editor:demo:preview --port 4178
 # In another terminal, with the production demo running:
 pnpm test:browser
 ```
+
+Unit coverage is available at `coverage/index.html` and `coverage/lcov.info`.
+CI publishes it to [Coveralls](https://coveralls.io/github/kchobantonov/jsonforms-editor?branch=master)
+and retains the `coverage-reports` artifact for 14 days. The badge reports native editor
+TypeScript unit coverage; browser tests cover the Svelte UI and web component separately.
 
 Browser tests are TypeScript and cover native and web-component integration. `EDITOR_DEMO_URL` overrides their default URL. Install Chromium with `pnpm --filter jsonforms-svelte-editor-demo exec playwright install chromium` when needed.
 
@@ -74,7 +84,7 @@ The three editor projects, their tests and `docs/form-editor` were moved from `j
 
 ## CI, releases, and Pages
 
-Pushes and pull requests to `master` build and test the editor. Successful `master` builds deploy the demo to [GitHub Pages](https://kchobantonov.github.io/jsonforms-editor/). Package releases use Changesets, matching the `jsonforms-svelte` project.
+Pushes and pull requests to `master` build and test the editor. Successful `master` builds deploy the demo to [GitHub Pages](https://kchobantonov.github.io/jsonforms-editor/). Package releases use Changesets, matching the `jsonforms-react-renderers` process.
 
 See [release setup and commands](docs/releases.md) for the Pages setting, npm secret, release PR workflow, and local tarball validation.
 

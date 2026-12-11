@@ -1,3 +1,4 @@
+import { openEditor, trackChanges, beginPointerDrag } from "./editor-page.ts";
 import { dragPalette } from "./drag-palette.ts";
 import assert from "node:assert/strict";
 import { chromium, type Page } from "playwright";
@@ -6,17 +7,22 @@ const browser = await chromium.launch({ headless: true });
 let page!: Page;
 try {
   for (const integration of ["webcomponent", "native"]) {
-    page = await browser.newPage({
-      viewport: { width: 1600, height: 1100 },
-      permissions: ["clipboard-read", "clipboard-write"],
-    });
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(process.env.EDITOR_DEMO_URL ?? "http://127.0.0.1:4178");
-    await page
-      .getByRole("heading", { name: "Form Definition", exact: true })
-      .waitFor();
-    await page.locator("#integration").selectOption(integration);
+    const opened = await openEditor(
+      browser,
+      integration,
+      {
+        viewport: { width: 1600, height: 1100 },
+        permissions: ["clipboard-read", "clipboard-write"],
+      },
+      {
+        onPage: (created) => {
+          page = created;
+        },
+        waitForHeading: true,
+      },
+    );
+    page = opened.page;
+    const errors = opened.errors;
     assert.equal(await page.locator("#example").inputValue(), "new");
     assert.equal(
       await page.locator(".sample-select").count(),
@@ -28,16 +34,7 @@ try {
       1,
       "only the root exists initially",
     );
-    await page.evaluate(() => {
-      window.changes = [];
-      document
-        .querySelector("#editor-host")!
-        .addEventListener("document-change", (event) =>
-          window.changes.push(
-            (event as CustomEvent<(typeof window.changes)[number]>).detail,
-          ),
-        );
-    });
+    await trackChanges(page);
     await dragPalette(page, "text");
     await page.waitForFunction(() => window.changes.length === 1);
     assert.equal(
@@ -45,11 +42,14 @@ try {
       1,
       "new form can be authored without initial data",
     );
-    await page.getByRole("button", { name: "New form", exact: true }).click();
-    await page
-      .getByRole("dialog")
-      .getByRole("button", { name: "Discard changes", exact: true })
-      .click();
+    async function discardAndStartNew() {
+      await page.getByRole("button", { name: "New form", exact: true }).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Discard changes", exact: true })
+        .click();
+    }
+    await discardAndStartNew();
     await page.waitForFunction(
       () =>
         document.querySelector<HTMLSelectElement>("#example")!.value === "new",
@@ -166,8 +166,8 @@ try {
 
     // Multiple controls require an explicitly authored root layout.
     await dragPalette(page, "VerticalLayout");
-    await page.waitForFunction(() =>
-      window.changes.at(-1)?.document.uischema.type === "VerticalLayout",
+    await page.waitForFunction(
+      () => window.changes.at(-1)?.document.uischema.type === "VerticalLayout",
     );
     for (const name of ["profile", "people"]) {
       const source = page
@@ -176,12 +176,7 @@ try {
       await source.scrollIntoViewIfNeeded();
       const a = (await source.boundingBox())!,
         b = (await page.locator("[data-drop-target]").first().boundingBox())!;
-      await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(a.x + a.width / 2 + 12, a.y + a.height / 2, {
-        steps: 5,
-      });
-      await page.waitForTimeout(150);
+      await beginPointerDrag(page, a);
       await page.mouse.move(b.x + b.width / 2, b.y + 20, { steps: 25 });
       await page.waitForTimeout(250);
       await page.mouse.up();
@@ -257,11 +252,7 @@ try {
       "Escape preserves work",
     );
 
-    await page.getByRole("button", { name: "New form", exact: true }).click();
-    await page
-      .getByRole("dialog")
-      .getByRole("button", { name: "Discard changes", exact: true })
-      .click();
+    await discardAndStartNew();
     await page
       .getByRole("heading", { name: "Form Definition", exact: true })
       .waitFor();

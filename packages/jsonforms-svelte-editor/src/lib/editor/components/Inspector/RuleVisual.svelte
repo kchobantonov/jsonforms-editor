@@ -66,7 +66,18 @@
     value: {
       type: valueType,
       title: i18n.t("Value"),
-      ...(valueType === "array" ? { items: { type: Array.isArray(data?.value) && data.value.length ? (data.value[0] === null ? "null" : typeof data.value[0]) : "string" } } : {}),
+      ...(valueType === "array"
+        ? {
+            items: {
+              type:
+                Array.isArray(data?.value) && data.value.length
+                  ? data.value[0] === null
+                    ? "null"
+                    : typeof data.value[0]
+                  : "string",
+            },
+          }
+        : {}),
     },
     failWhenUndefined: {
       type: "boolean",
@@ -80,10 +91,12 @@
     schema={{ type: "object", properties }}
     uischema={{
       type: "VerticalLayout",
-      elements: Object.keys(properties).filter(key => key !== "value" || valueType !== "null").map((key) => ({
-        type: "Control",
-        scope: `#/properties/${key}`,
-      })),
+      elements: Object.keys(properties)
+        .filter((key) => key !== "value" || valueType !== "null")
+        .map((key) => ({
+          type: "Control",
+          scope: `#/properties/${key}`,
+        })),
     }}
     data={{ ...data, valueType }}
     renderers={shadcnRenderers}

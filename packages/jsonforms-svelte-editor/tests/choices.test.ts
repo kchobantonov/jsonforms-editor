@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vite-plus/test";
 import {
   initialize,
   addPreset,
   updateProperties,
   properties,
   object,
-} from "../dist/editor/document/commands/index.js";
-import { inspectorDefinition } from "../dist/editor/inspector/definition.js";
+} from "../src/lib/editor/document/commands/index.js";
+import { inspectorDefinition } from "../src/lib/editor/inspector/definition.js";
 test("presentation presets do not create data fields and expose applicable options", () => {
   let doc = initialize({});
   for (const preset of ["Separator", "Spacer", "ImageView"])
@@ -24,10 +24,10 @@ test("presentation presets do not create data fields and expose applicable optio
     src: "/logo.png",
     alt: "Logo",
   });
-  assert.deepEqual(doc.uischema.elements![2].options, {
-    src: "/logo.png",
-    alt: "Logo",
-  });
+  assert.equal(doc.uischema.elements![2].src, "/logo.png");
+  assert.equal(doc.uischema.elements![2].alt, "Logo");
+  doc = updateProperties(doc, [1], { height: 64 });
+  assert.equal(doc.uischema.elements![1].size, 64);
 });
 test("selection presets and choice conversions support scalar and array options", () => {
   for (const preset of ["Select", "Radio group", "Checkbox group"]) {

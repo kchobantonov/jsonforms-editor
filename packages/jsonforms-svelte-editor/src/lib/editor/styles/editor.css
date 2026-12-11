@@ -3,6 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 /* Distribution-relative sources: native library styles are consumed from dist/editor/styles. */
 @source "../../../node_modules/@chobantonov/jsonforms-svelte-shadcn/dist";
+@source "../../../node_modules/@chobantonov/jsonforms-svelte-renderer-common/dist";
 @source "../../../../jsonforms-svelte-editor-webcomponent/src/components/ui";
 @source '../../**/*.svelte';
 @theme inline {
@@ -87,12 +88,8 @@
   font-size: 18px;
   font-weight: 600;
 }
-.editor .eyebrow,
 .editor .muted {
   color: var(--subtle);
-}
-.editor .eyebrow {
-  font-size: 12px;
 }
 .editor .muted {
   font-size: 13px;
@@ -178,11 +175,6 @@
   }
 }
 
-.editor .toolbar {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
 .editor .palette {
   display: grid;
   gap: 6px;
@@ -626,26 +618,80 @@
   cursor: grab;
   border-radius: var(--radius);
 }
-.editor .palette-row.palette-button:hover { background: var(--muted); }
-.editor .palette-row svg, .editor .schema-tree-label svg { flex-shrink: 0; }
-.editor .schema-field-drag { flex: 1; min-width: 0; }
-.editor .schema-field-drag .schema-tree-label { width: 100%; gap: 6px; }
-.editor .schema-required { color: var(--destructive); }
-.editor .schema-rename { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; }
-.editor .schema-rename-input { width: 0; flex: 1; min-width: 40px; border: 1px solid var(--border); border-radius: 4px; padding: 4px; background: var(--background); color: var(--foreground); }
-.editor .node-select { display: inline-flex; align-items: center; gap: 6px; }
+.editor .palette-row.palette-button:hover {
+  background: var(--muted);
+}
+.editor .palette-row svg,
+.editor .schema-tree-label svg {
+  flex-shrink: 0;
+}
+.editor .schema-field-drag {
+  flex: 1;
+  min-width: 0;
+}
+.editor .schema-field-drag .schema-tree-label {
+  width: 100%;
+  gap: 6px;
+}
+.editor .schema-required {
+  color: var(--destructive);
+}
+.editor .schema-rename {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.editor .schema-rename-input {
+  width: 0;
+  flex: 1;
+  min-width: 40px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px;
+  background: var(--background);
+  color: var(--foreground);
+}
+.editor .node-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 
-.editor .schema-field-drag .schema-tree-label { justify-content: flex-start; }
-.editor .schema-field-drag .schema-type { margin-left: auto; }
-.editor .schema-filter { padding: 8px 0; }
-.editor aside.palette-locked .palette-row { opacity: 0.5; cursor: default; }
+.editor .schema-field-drag .schema-tree-label {
+  justify-content: flex-start;
+}
+.editor .schema-field-drag .schema-type {
+  margin-left: auto;
+}
+.editor .schema-filter {
+  padding: 8px 0;
+}
+.editor aside.palette-locked .palette-row {
+  opacity: 0.5;
+  cursor: default;
+}
 
 /* The drag library skips nested button targets (they expose a value property).
    Route pointer hits through the full-width content while retaining the button's keyboard semantics. */
-.editor .schema-field-drag .schema-tree-label { padding: 0; pointer-events: none; }
-.editor .schema-drag-surface { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; padding: 2px 4px; pointer-events: auto; }
+.editor .schema-field-drag .schema-tree-label {
+  padding: 0;
+  pointer-events: none;
+}
+.editor .schema-drag-surface {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 2px 4px;
+  pointer-events: auto;
+}
 
-.editor .drag-zone.horizontal > .drag-item { position: relative; }
+.editor .drag-zone.horizontal > .drag-item {
+  position: relative;
+}
 .editor .column-resize-handle {
   position: absolute;
   inset-inline-end: -5px;
@@ -662,9 +708,26 @@
 }
 .editor .drag-item:hover > .column-resize-handle,
 .editor .column-resize-handle:focus-visible,
-.editor .column-resize-handle:active { opacity: 1; }
-.editor .column-resize-grip { width: 3px; height: 28px; border-radius: 3px; background: var(--foreground); }
-.editor .column-resize-value { position: absolute; inset-inline-end: 14px; top: 8px; padding: 3px 6px; border-radius: 4px; background: var(--foreground); color: var(--background); white-space: nowrap; pointer-events: none; }
+.editor .column-resize-handle:active {
+  opacity: 1;
+}
+.editor .column-resize-grip {
+  width: 3px;
+  height: 28px;
+  border-radius: 3px;
+  background: var(--foreground);
+}
+.editor .column-resize-value {
+  position: absolute;
+  inset-inline-end: 14px;
+  top: 8px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--foreground);
+  color: var(--background);
+  white-space: nowrap;
+  pointer-events: none;
+}
 
 .editor .empty-design-sheet {
   height: calc(100% - 40px);

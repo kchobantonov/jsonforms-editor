@@ -3,24 +3,12 @@
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
-    "lib": [
-      "ES2022",
-      "DOM",
-      "DOM.Iterable"
-    ],
-    "types": [
-      "svelte",
-      "vite/client"
-    ],
-    "baseUrl": ".",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["svelte", "vite/client"],
     "paths": {
-      "@jsonforms-svelte-shadcn-ui/*": [
-        "src/components/ui/*"
-      ]
-    }
+      "@jsonforms-svelte-shadcn-ui/*": ["./src/components/ui/*"]
+    },
+    "noEmit": true
   },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.svelte"
-  ]
+  "include": ["src/**/*.ts", "src/**/*.svelte"]
 }

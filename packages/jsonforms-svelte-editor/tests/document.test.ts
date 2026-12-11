@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vite-plus/test";
 import assert from "node:assert/strict";
 import {
   initialize,
@@ -11,7 +11,7 @@ import {
   fields,
   resolve,
   updateProperties,
-} from "../dist/editor/document/commands/index.js";
+} from "../src/lib/editor/document/commands/index.js";
 
 test("adding a textarea is immutable and creates a field and binding together", () => {
   const input = {
@@ -86,8 +86,8 @@ test("missing control bindings are detected without treating empty or boolean sc
   assert.deepEqual(brokenScopes(doc), ["#/properties/missing"]);
 });
 
-import { elementId } from "../dist/editor/document/identity.js";
-import { applyDrop, canDrop } from "../dist/editor/dnd/drop-handler.js";
+import { elementId } from "../src/lib/editor/document/identity.js";
+import { applyDrop, canDrop } from "../src/lib/editor/dnd/drop-handler.js";
 test("drag commands preserve identities, reorder atomically, reject cycles and leave JSON clean", () => {
   let doc = addPreset(addPreset(initialize({}), [], "text"), [], "Group");
   const root = elementId(doc.uischema);
@@ -120,8 +120,17 @@ test("presentation and action elements edit UI content without creating schema f
   const original = initialize({ schema: { type: "object", properties: {} } });
   const label = addPreset(original, [], "Label");
   const button = addPreset(label, [], "Button");
-  const editedLabel = updateProperties(button, [0], { label: "Instructions", multi: false, required: false });
-  const editedButton = updateProperties(editedLabel, [1], { label: "Save", action: "save", multi: false, required: false });
+  const editedLabel = updateProperties(button, [0], {
+    label: "Instructions",
+    multi: false,
+    required: false,
+  });
+  const editedButton = updateProperties(editedLabel, [1], {
+    label: "Save",
+    action: "save",
+    multi: false,
+    required: false,
+  });
   assert.deepEqual(editedButton.schema, original.schema);
   assert.equal(editedButton.uischema.elements?.[0].text, "Instructions");
   assert.equal(editedButton.uischema.elements?.[1].action, "save");
@@ -140,7 +149,9 @@ test("root controls accept both JSON Forms root scope spellings", () => {
     assert.equal(hasScope(undefined, scope), false);
     assert.equal(resolve(doc.schema, scope), doc.schema);
     assert.deepEqual(brokenScopes(doc), []);
-    const changed = updateProperties(doc, [], { schemaTypes: ["string", "boolean"] });
+    const changed = updateProperties(doc, [], {
+      schemaTypes: ["string", "boolean"],
+    });
     assert.deepEqual(changed.schema.type, ["string", "boolean"]);
     assert.equal(changed.uischema.scope, scope, "preserve the source binding");
     assert.deepEqual(doc.schema.type, ["string", "boolean", "integer", "null"]);
@@ -152,33 +163,59 @@ test("conditional composition controls resolve explicit and inferred schema path
     schema: {
       type: "object",
       properties: { recurrence: { type: "string" } },
-      anyOf: [{
-        if: { properties: { recurrence: { const: "Never" } } },
-        then: { properties: { lastname: { type: "string" }, age: { type: "number" } } },
-      }],
+      anyOf: [
+        {
+          if: { properties: { recurrence: { const: "Never" } } },
+          then: {
+            properties: {
+              lastname: { type: "string" },
+              age: { type: "number" },
+            },
+          },
+        },
+      ],
     },
-    uischema: { type: "VerticalLayout", elements: [
-      { type: "Control", scope: "#/anyOf/0/then/properties/lastname" },
-      { type: "Control", scope: "#/properties/age" },
-    ] },
+    uischema: {
+      type: "VerticalLayout",
+      elements: [
+        { type: "Control", scope: "#/anyOf/0/then/properties/lastname" },
+        { type: "Control", scope: "#/properties/age" },
+      ],
+    },
   });
   assert.deepEqual(brokenScopes(doc), []);
-  assert.equal(resolve(doc.schema, "#/anyOf/0/then/properties/lastname").type, "string");
+  assert.equal(
+    resolve(doc.schema, "#/anyOf/0/then/properties/lastname").type,
+    "string",
+  );
   assert.equal(resolve(doc.schema, "#/properties/age").type, "number");
   assert.equal(hasScope(doc.schema, "#/properties/missing"), false);
-  assert.equal(hasScope(doc.schema, "#/anyOf/9/then/properties/lastname"), false);
+  assert.equal(
+    hasScope(doc.schema, "#/anyOf/9/then/properties/lastname"),
+    false,
+  );
   const changed = updateProperties(doc, [1], { schemaTypes: ["integer"] });
-  assert.equal(resolve(changed.schema, "#/anyOf/0/then/properties/age").type, "integer");
+  assert.equal(
+    resolve(changed.schema, "#/anyOf/0/then/properties/age").type,
+    "integer",
+  );
   assert.equal(Object.hasOwn(changed.schema.properties, "age"), false);
   assert.equal(resolve(doc.schema, "#/properties/age").type, "number");
 });
 
 test("removing the UI root omits the UI schema and preserves all other form parts", () => {
   for (const uischema of [
-    { type: "VerticalLayout", elements: [{ type: "Control", scope: "#/properties/name" }] },
+    {
+      type: "VerticalLayout",
+      elements: [{ type: "Control", scope: "#/properties/name" }],
+    },
     { type: "Control", scope: "#" },
   ]) {
-    const doc = initialize({ schema: { type: "object", properties: { name: { type: "string" } } }, data: { name: "Ada" }, uischema });
+    const doc = initialize({
+      schema: { type: "object", properties: { name: { type: "string" } } },
+      data: { name: "Ada" },
+      uischema,
+    });
     const next = remove(doc, []);
     assert.equal(Object.hasOwn(next, "uischema"), false);
     assert.deepEqual(next.schema, doc.schema);
@@ -186,7 +223,14 @@ test("removing the UI root omits the UI schema and preserves all other form part
     assert.deepEqual(doc.uischema, uischema);
   }
   for (const data of [{ name: "Ada" }, [1, 2], "text", 0, false, null]) {
-    const doc = initialize({ data, uischema: { type: "VerticalLayout", elements: [] } });
-    assert.deepEqual(remove(doc, []), { data }, "data-only forms remain available for runtime schema generation");
+    const doc = initialize({
+      data,
+      uischema: { type: "VerticalLayout", elements: [] },
+    });
+    assert.deepEqual(
+      remove(doc, []),
+      { data },
+      "data-only forms remain available for runtime schema generation",
+    );
   }
 });

@@ -29,9 +29,6 @@
         "selector": [
           {
             "filenamePattern": "*.form.json"
-          },
-          {
-            "filenamePattern": "*.form-project.json"
           }
         ],
         "priority": "default"
@@ -44,7 +41,7 @@
       },
       {
         "command": "jsonformsSvelteEditor.createProject",
-        "title": "JSON Forms Svelte Editor: Create Project from JSON Files…"
+        "title": "JSON Forms Svelte Editor: Create Project from JSON Files\u2026"
       },
       {
         "command": "jsonformsSvelteEditor.openSources",
@@ -52,7 +49,7 @@
       },
       {
         "command": "jsonformsSvelteEditor.newForm",
-        "title": "JSON Forms Svelte Editor: New Form…"
+        "title": "JSON Forms Svelte Editor: New Form\u2026"
       }
     ],
     "menus": {
@@ -107,32 +104,31 @@
     },
     "jsonValidation": [
       {
-        "fileMatch": "*.form-project.json",
-        "url": "./schemas/form-project.schema.json"
+        "fileMatch": "*.form.json",
+        "url": "./schemas/form.schema.json"
       }
     ],
     "configurationDefaults": {
       "workbench.diffEditorAssociations": {
-        "*.form.json": "default",
-        "*.form-project.json": "default"
+        "*.form.json": "default"
       }
     }
   },
   "scripts": {
     "build": "node build.mjs",
-    "check": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "test:integration": "node --experimental-strip-types scripts/test-integration.ts",
     "vscode:prepublish": "pnpm build",
-    "package": "vsce package --no-dependencies --out dist/jsonforms-svelte-editor-vscode.vsix"
+    "package": "vsce package --no-dependencies --out dist/jsonforms-svelte-editor-vscode.vsix",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@chobantonov/jsonforms-svelte-editor-webcomponent": "workspace:*",
-    "@types/node": "^22.19.3",
-    "@types/vscode": "1.96.0",
-    "@vscode/vsce": "^3.2.1",
-    "esbuild": "^0.27.0",
-    "typescript": "^5.9.3"
+    "@types/node": "catalog:",
+    "@types/vscode": "catalog:",
+    "@vscode/vsce": "catalog:",
+    "esbuild": "catalog:",
+    "typescript": "catalog:"
   },
   "repository": {
     "type": "git",

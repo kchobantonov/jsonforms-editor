@@ -81,7 +81,8 @@ const bg: Record<string, string> = {
   "Select a type": "Изберете тип",
   Type: "Тип",
   "Additional types": "Допълнителни типове",
-  "Rule has unapplied changes. Apply or revert to resume visual editing.": "Правилото има неприложени промени. Приложете или отменете промените.",
+  "Rule has unapplied changes. Apply or revert to resume visual editing.":
+    "Правилото има неприложени промени. Приложете или отменете промените.",
   Rules: "Правила",
   Rule: "Правило",
   "Add rule": "Добавяне на правило",
@@ -95,18 +96,21 @@ const bg: Record<string, string> = {
   Condition: "Условие",
   "Value type": "Тип на стойността",
   Value: "Стойност",
-  "Do not match when the field is missing": "Не изпълнявай условието при липсващо поле",
+  "Do not match when the field is missing":
+    "Не изпълнявай условието при липсващо поле",
   "Preview condition": "Условие в прегледа",
   Matches: "Изпълнено",
   "Does not match": "Неизпълнено",
   "Cannot evaluate": "Не може да се оцени",
-  "This condition is edited as JSON to preserve its full meaning.": "Това условие се редактира като JSON, за да се запази значението му.",
+  "This condition is edited as JSON to preserve its full meaning.":
+    "Това условие се редактира като JSON, за да се запази значението му.",
   Properties: "Свойства",
   properties: "свойства",
   "Move up": "Нагоре",
   "Move down": "Надолу",
   "Remove element": "Премахване на елемент",
-  "Select an element to edit its properties.": "Изберете елемент, за да редактирате свойствата му.",
+  "Select an element to edit its properties.":
+    "Изберете елемент, за да редактирате свойствата му.",
   General: "Общи",
   Schema: "Схема",
   Appearance: "Изглед",
@@ -169,7 +173,9 @@ export function provideEditorI18n(
       return (
         messages()[locale()]?.[message] ??
         messages()[language]?.[message] ??
-        (language === "bg" ? (inspectorBg[message] ?? bg[message]) : undefined) ??
+        (language === "bg"
+          ? (inspectorBg[message] ?? bg[message])
+          : undefined) ??
         message
       );
     },

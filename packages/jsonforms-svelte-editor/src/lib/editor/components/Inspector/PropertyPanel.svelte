@@ -8,7 +8,8 @@
   import Inspector from "./Inspector.svelte";
   import PanelHeading from "../workspace/PanelHeading.svelte";
   import type { EditorSession } from "../../document/history-store.svelte.js";
-  let { session, mode = "system" }: { session: EditorSession; mode?: string } = $props();
+  let { session, mode = "system" }: { session: EditorSession; mode?: string } =
+    $props();
   setContext(ruleEditorContext, () => session);
   setContext(ruleEditorMode, () => mode);
 </script>

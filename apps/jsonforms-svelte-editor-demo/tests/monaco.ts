@@ -1,17 +1,29 @@
+import { openEditor } from "./editor-page.ts";
 import { selectSource } from "./source-selection.ts";
 import assert from "node:assert/strict";
 import { chromium, type Page } from "playwright";
 const browser = await chromium.launch({ headless: true });
+const documentStart =
+  process.platform === "darwin" ? "Meta+ArrowUp" : "Control+Home";
 let page!: Page;
 try {
-  page = await browser.newPage({
-    permissions: ["clipboard-read", "clipboard-write"],
-    viewport: { width: 1500, height: 1100 },
-  });
-  await page.context().tracing.start({ screenshots: true, snapshots: true });
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.stack || error.message));
-  await page.goto(process.env.EDITOR_DEMO_URL ?? "http://127.0.0.1:4178");
+  const opened = await openEditor(
+    browser,
+    undefined,
+    {
+      permissions: ["clipboard-read", "clipboard-write"],
+      viewport: { width: 1500, height: 1100 },
+    },
+    {
+      onPage: (created) => {
+        page = created;
+      },
+      trace: true,
+      stackErrors: true,
+    },
+  );
+  page = opened.page;
+  const errors = opened.errors;
   await page.locator("#example").selectOption("main");
   await page.getByRole("button", { name: "JSON Model", exact: true }).click();
   await page.locator(".monaco-editor textarea").waitFor();
@@ -19,12 +31,12 @@ try {
   async function paste(text: string) {
     await page.locator(".monaco-editor").click({ position: { x: 140, y: 30 } });
     await page.keyboard.press("Escape");
-    await page.keyboard.press("Control+a");
+    await page.keyboard.press("ControlOrMeta+a");
     await page.evaluate((value) => navigator.clipboard.writeText(value), text);
-    await page.keyboard.press("Control+v");
+    await page.keyboard.press("ControlOrMeta+v");
   }
   await paste("{}");
-  await page.keyboard.press("Control+Home");
+  await page.keyboard.press(documentStart);
   await page.keyboard.press("ArrowRight");
   await page.keyboard.type('"prop');
   await page.keyboard.press("Control+Space");
@@ -43,7 +55,7 @@ try {
   await page.getByRole("button", { name: "Revert", exact: true }).click();
   await selectSource(page, "data");
   await paste("{}");
-  await page.keyboard.press("Control+Home");
+  await page.keyboard.press(documentStart);
   await page.keyboard.press("ArrowRight");
   await page.keyboard.type('"first');
   await page.keyboard.press("Control+Space");

@@ -1,6 +1,7 @@
 // Runtime forms have their own shadow root and HSL theme tokens. Give their
 // editable surfaces the same separation as the inspector's dark inputs.
-const controls = ":is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], [data-slot='native-select'])";
+const controls =
+  ":is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'], [data-slot='native-select'])";
 const surface = `
   background-color: hsl(var(--secondary));
   color: hsl(var(--foreground));

@@ -1,10 +1,9 @@
+import { requestedIntegrations } from "./editor-page.ts";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const browser = await chromium.launch();
 try {
-  for (const integration of process.env.EDITOR_INTEGRATION
-    ? [process.env.EDITOR_INTEGRATION]
-    : ["native", "webcomponent"]) {
+  for (const integration of requestedIntegrations()) {
     const page = await browser.newPage();
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -28,6 +27,8 @@ try {
       }
       await dialog.getByRole("button", { name: "Save", exact: true }).click();
       await dialog.waitFor({ state: "hidden" });
+      // Dialog focus returns to its icon trigger; dismiss its tooltip before the next pointer action.
+      await page.keyboard.press("Escape");
     }
     for (const mode of ["dark", "light"]) {
       await page.locator("#mode").selectOption(mode);

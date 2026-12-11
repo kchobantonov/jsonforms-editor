@@ -1,16 +1,13 @@
+import { openEditor } from "./editor-page.ts";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { getExamples } from "@jsonforms/examples";
 const browser = await chromium.launch();
 try {
   for (const integration of ["native", "webcomponent"]) {
-    const page = await browser.newPage({
+    const { page, errors } = await openEditor(browser, integration, {
       viewport: { width: 1500, height: 1100 },
     });
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(process.env.EDITOR_DEMO_URL ?? "http://127.0.0.1:4178");
-    await page.locator("#integration").selectOption(integration);
     const expected = getExamples()
       .filter((example) => example.schema && example.uischema)
       .map((example) => example.name)

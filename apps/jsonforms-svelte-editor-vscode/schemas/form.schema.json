@@ -1,0 +1,130 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "JSON Forms form",
+  "type": "object",
+  "properties": {
+    "resources": {
+      "type": "object",
+      "description": "JSON paths relative to this .form.json file. A part must be embedded or referenced, never both. Missing referenced files leave the part undefined.",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "#/definitions/path"
+        },
+        "uischema": {
+          "$ref": "#/definitions/path"
+        },
+        "data": {
+          "$ref": "#/definitions/path"
+        },
+        "uischemas": {
+          "$ref": "#/definitions/path"
+        },
+        "config": {
+          "$ref": "#/definitions/path"
+        },
+        "i18n": {
+          "$ref": "#/definitions/path"
+        }
+      }
+    },
+    "schema": {
+      "type": ["object", "boolean"]
+    },
+    "uischema": {
+      "$ref": "#/definitions/uischema"
+    },
+    "data": {},
+    "config": {
+      "type": "object"
+    },
+    "uischemas": {
+      "type": "array"
+    },
+    "i18n": {},
+    "translations": false
+  },
+  "definitions": {
+    "path": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*[\\\\:]).+\\.json$"
+    },
+    "uischema": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/uischema"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "not": {
+        "required": ["schema", "resources"],
+        "properties": {
+          "resources": {
+            "required": ["schema"]
+          }
+        }
+      }
+    },
+    {
+      "not": {
+        "required": ["uischema", "resources"],
+        "properties": {
+          "resources": {
+            "required": ["uischema"]
+          }
+        }
+      }
+    },
+    {
+      "not": {
+        "required": ["data", "resources"],
+        "properties": {
+          "resources": {
+            "required": ["data"]
+          }
+        }
+      }
+    },
+    {
+      "not": {
+        "required": ["config", "resources"],
+        "properties": {
+          "resources": {
+            "required": ["config"]
+          }
+        }
+      }
+    },
+    {
+      "not": {
+        "required": ["uischemas", "resources"],
+        "properties": {
+          "resources": {
+            "required": ["uischemas"]
+          }
+        }
+      }
+    },
+    {
+      "not": {
+        "required": ["i18n", "resources"],
+        "properties": {
+          "resources": {
+            "required": ["i18n"]
+          }
+        }
+      }
+    }
+  ]
+}

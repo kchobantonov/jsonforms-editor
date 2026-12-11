@@ -21,8 +21,9 @@
 </script>
 
 <Select.Root type="single" bind:value {disabled}>
-  <Select.Trigger aria-label={i18n.t("Source document")} class="source-document-trigger"
-    >{value}</Select.Trigger
+  <Select.Trigger
+    aria-label={i18n.t("Source document")}
+    class="source-document-trigger">{value}</Select.Trigger
   >
   <Select.Content portalProps={{ to: target?.() }}>
     {#each parts as part}<Select.Item value={part} label={part}

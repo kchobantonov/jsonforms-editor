@@ -9,30 +9,17 @@
     return dialog.confirm(message);
   }
   import Button from "@jsonforms-svelte-shadcn-ui/button/button.svelte";
-  import { onMount } from "svelte";
+  import { createTheme } from "../../../packages/jsonforms-svelte-editor/src/lib/editor/theme/theme-context.svelte.js";
   let { examples }: { examples: string[] } = $props();
-  let mode = $state("system"),
-    systemDark = $state(false);
-  onMount(() => {
-    const media = matchMedia("(prefers-color-scheme: dark)");
-    const update = () => {
-      systemDark = media.matches;
-    };
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  });
+  let mode = $state("system");
+  const theme = createTheme(() => mode);
   import {
     NativeSelect,
     NativeSelectOption,
   } from "@jsonforms-svelte-shadcn-ui/native-select/index.js";
 </script>
 
-<header
-  class="editor demo-toolbar"
-  data-mode={mode}
-  class:dark={mode === "dark" || (mode === "system" && systemDark)}
->
+<header class="editor demo-toolbar" data-mode={mode} class:dark={theme.dark}>
   <h1>Editor demo</h1>
   <Button id="undo" variant="outline" disabled={!history.canUndo}>Undo</Button>
   <Button id="redo" variant="outline" disabled={!history.canRedo}>Redo</Button>

@@ -8,7 +8,8 @@ const help: Record<string, string> = {
   alt: "Описание на изображението за потребители с екранен четец.",
   layoutType:
     "Подреждане на съществуващите вложени елементи вертикално или хоризонтално.",
-  itemTypes: "Разрешени JSON типове за всеки елемент на масива. Изберете няколко типа за обединение.",
+  itemTypes:
+    "Разрешени JSON типове за всеки елемент на масива. Изберете няколко типа за обединение.",
   schemaTypes:
     "Разрешени типове JSON стойности. Изберете няколко, за да допуснете например string и null.",
   schemaTitle:
@@ -64,7 +65,8 @@ const help: Record<string, string> = {
 };
 export const inspectorBg: Record<string, string> = {
   "Resize width": "Промяна на ширината",
-  "Drag to resize. Use arrow keys to adjust columns; Escape cancels.": "Плъзнете за промяна на ширината. Стрелките променят колоните; Escape отменя.",
+  "Drag to resize. Use arrow keys to adjust columns; Escape cancels.":
+    "Плъзнете за промяна на ширината. Стрелките променят колоните; Escape отменя.",
   ...Object.fromEntries(
     Object.entries(help).map(([key, value]) => [fieldHelp[key], value]),
   ),

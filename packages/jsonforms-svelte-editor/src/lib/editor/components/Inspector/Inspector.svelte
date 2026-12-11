@@ -11,10 +11,7 @@
     shadcnCells,
     PortalTargetContextSymbol,
   } from "@chobantonov/jsonforms-svelte-shadcn";
-  import {
-    type Document,
-    type Node,
-  } from "../../document/commands/index.js";
+  import { type Document, type Node } from "../../document/commands/index.js";
   let {
     focusRevision = 0,
     locked = false,
@@ -44,8 +41,17 @@
         key,
         {
           ...value,
-          ...(value.description ? { description: i18n.t(value.description) } : {}),
-          ...(value.oneOf ? { oneOf: value.oneOf.map(choice => ({ ...choice, title: i18n.t(choice.title) })) } : {}),
+          ...(value.description
+            ? { description: i18n.t(value.description) }
+            : {}),
+          ...(value.oneOf
+            ? {
+                oneOf: value.oneOf.map((choice) => ({
+                  ...choice,
+                  title: i18n.t(choice.title),
+                })),
+              }
+            : {}),
           title: value.title
             .split(" · ")
             .map((part, index) => (index === 0 ? i18n.t(part) : part))
@@ -59,8 +65,13 @@
     elements: form.uischema.elements.map((group) => ({
       ...group,
       label: i18n.t(group.label),
-      elements: group.elements.map(control => ({ ...control, options: { ...control.options, showUnfocusedDescription: true } })),
-      ...(locked && group.label !== "Rules" ? { rule: { effect: "DISABLE", condition: { scope: "#", schema: {} } } } : {}),
+      elements: group.elements.map((control) => ({
+        ...control,
+        options: { ...control.options, showUnfocusedDescription: true },
+      })),
+      ...(locked && group.label !== "Rules"
+        ? { rule: { effect: "DISABLE", condition: { scope: "#", schema: {} } } }
+        : {}),
     })),
   });
 </script>
@@ -81,7 +92,8 @@
               ),
               ...data,
             };
-            if (JSON.stringify(next) !== JSON.stringify(form.data)) onchange(next);
+            if (JSON.stringify(next) !== JSON.stringify(form.data))
+              onchange(next);
           }
         }}
       />{/key}{/if}

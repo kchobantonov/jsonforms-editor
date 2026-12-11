@@ -1,16 +1,13 @@
+import { openEditor, trackChanges, selectOptions } from "./editor-page.ts";
 import { dragPalette } from "./drag-palette.ts";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const browser = await chromium.launch();
 try {
   for (const integration of ["webcomponent", "native"]) {
-    const page = await browser.newPage({
+    const { page, errors } = await openEditor(browser, integration, {
       viewport: { width: 1800, height: 1100 },
     });
-    const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto(process.env.EDITOR_DEMO_URL ?? "http://127.0.0.1:4178");
-    await page.locator("#integration").selectOption(integration);
     await page.locator("#example").selectOption("main");
     const inspector = page.getByRole("complementary", { name: "Properties" });
     await inspector.waitFor();
@@ -21,16 +18,7 @@ try {
       0,
       "VerticalLayout has no label editor",
     );
-    await page.evaluate(() => {
-      window.changes = [];
-      document
-        .querySelector("#editor-host")!
-        .addEventListener("document-change", (event) =>
-          window.changes.push(
-            (event as CustomEvent<(typeof window.changes)[number]>).detail,
-          ),
-        );
-    });
+    await trackChanges(page);
     await page
       .getByRole("button", {
         name: "Select #/properties/committer",
@@ -108,16 +96,10 @@ try {
       exact: true,
     });
     assert.equal(await schemaSection.getAttribute("aria-expanded"), "true");
-    await inspector.getByRole("button", { name: "Type", exact: true }).click();
-    await page
-      .getByRole("listbox")
-      .getByRole("option", { name: "integer", exact: true })
+    await inspector
+      .getByRole("combobox", { name: "Type", exact: true })
       .click();
-    await page
-      .getByRole("listbox")
-      .getByRole("option", { name: "string", exact: true })
-      .click();
-    await page.keyboard.press("Escape");
+    await selectOptions(page, "integer", "string");
     await page.waitForFunction(
       () =>
         window.changes.at(-1)?.document.schema.properties.firstName.type ===
@@ -126,7 +108,7 @@ try {
     assert.equal(await schemaSection.getAttribute("aria-expanded"), "true");
     assert.equal(
       await inspector
-        .getByRole("button", { name: "Type", exact: true })
+        .getByRole("combobox", { name: "Type", exact: true })
         .isVisible(),
       true,
     );

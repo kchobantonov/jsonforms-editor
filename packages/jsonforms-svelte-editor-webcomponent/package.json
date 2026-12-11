@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "check": "svelte-check --tsconfig ./tsconfig.json",
-    "build": "pnpm check && vite build"
+    "build": "vp run typecheck && vp build",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json"
   },
   "exports": {
     ".": {
@@ -14,27 +14,31 @@
   },
   "files": [
     "dist",
-    "src/types.ts"
+    "src/types.ts",
+    "src/components/ui/tags-input/LICENSE",
+    "src/components/ui/stepper/LICENSE"
   ],
   "dependencies": {
-    "@chobantonov/jsonforms-svelte-editor": "workspace:*",
-    "@lucide/svelte": "^0.542.0",
-    "@internationalized/date": "^3.12.0",
-    "bits-ui": "^2.16.3",
-    "clsx": "^2.1.1",
-    "tailwind-merge": "^3.4.0",
-    "tailwind-variants": "^3.2.2",
-    "paneforge": "^1.0.2"
+    "@chobantonov/jsonforms-svelte-editor": "workspace:*"
   },
   "devDependencies": {
-    "@chobantonov/jsonforms-svelte-shadcn-webcomponent": "1.0.2",
-    "@sveltejs/vite-plugin-svelte": "^6.2.4",
-    "@tailwindcss/vite": "4.2.1",
-    "svelte": "^5.49.2",
-    "svelte-check": "^4.3.6",
-    "tailwindcss": "4.2.1",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.1"
+    "@chobantonov/jsonforms-svelte-shadcn-webcomponent": "catalog:",
+    "@sveltejs/vite-plugin-svelte": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "svelte": "catalog:",
+    "svelte-check": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "@lucide/svelte": "catalog:",
+    "@internationalized/date": "catalog:",
+    "bits-ui": "catalog:",
+    "clsx": "catalog:",
+    "tailwind-merge": "catalog:",
+    "tailwind-variants": "catalog:",
+    "paneforge": "catalog:",
+    "runed": "catalog:",
+    "svelte-toolbelt": "catalog:"
   },
   "license": "MIT",
   "repository": {

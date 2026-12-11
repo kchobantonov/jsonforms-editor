@@ -1,19 +1,11 @@
+import { openClipboardEditor, requestedIntegrations } from "./editor-page.ts";
 import { dragPalette } from "./drag-palette.ts";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const browser = await chromium.launch();
 try {
-  for (const integration of process.env.EDITOR_INTEGRATION
-    ? [process.env.EDITOR_INTEGRATION]
-    : ["native", "webcomponent"]) {
-    const page = await browser.newPage({
-      viewport: { width: 1800, height: 1100 },
-      permissions: ["clipboard-read", "clipboard-write"],
-    });
-    const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto(process.env.EDITOR_DEMO_URL ?? "http://127.0.0.1:4178");
-    await page.locator("#integration").selectOption(integration);
+  for (const integration of requestedIntegrations()) {
+    const { page, errors } = await openClipboardEditor(browser, integration);
     await dragPalette(page, "text");
     await page
       .getByRole("button", { name: "Select #/properties/text", exact: true })
@@ -40,9 +32,12 @@ try {
     await props.getByRole("button", { name: "Edit rule", exact: true }).click();
     await props.getByRole("button", { name: "JSON", exact: true }).click();
     const monaco = props.locator(".monaco-editor");
-    await monaco.waitFor();
-    await monaco.click({ position: { x: 80, y: 25 } });
-    await page.keyboard.press("Control+A");
+    async function selectRuleJSON() {
+      await monaco.waitFor();
+      await monaco.click({ position: { x: 80, y: 25 } });
+      await page.keyboard.press("ControlOrMeta+A");
+    }
+    await selectRuleJSON();
     await page.evaluate(async () =>
       navigator.clipboard.writeText(
         JSON.stringify(
@@ -55,7 +50,7 @@ try {
         ),
       ),
     );
-    await page.keyboard.press("Control+V");
+    await page.keyboard.press("ControlOrMeta+V");
     await props
       .getByRole("button", { name: "Apply rule", exact: true })
       .click();
@@ -69,9 +64,7 @@ try {
       const toggle = props.getByRole("button", { name: "JSON", exact: true });
       if ((await toggle.getAttribute("aria-pressed")) !== "true")
         await toggle.click();
-      await monaco.waitFor();
-      await monaco.click({ position: { x: 80, y: 25 } });
-      await page.keyboard.press("Control+A");
+      await selectRuleJSON();
       await page.evaluate(
         async (effect) =>
           navigator.clipboard.writeText(
@@ -79,7 +72,7 @@ try {
           ),
         effect,
       );
-      await page.keyboard.press("Control+V");
+      await page.keyboard.press("ControlOrMeta+V");
       await props
         .getByRole("button", { name: "Apply rule", exact: true })
         .click();
@@ -96,11 +89,9 @@ try {
       }
     }
     await props.getByRole("button", { name: "Edit rule", exact: true }).click();
-    await monaco.waitFor();
-    await monaco.click({ position: { x: 80, y: 25 } });
-    await page.keyboard.press("Control+A");
+    await selectRuleJSON();
     await page.evaluate(async () => navigator.clipboard.writeText("{"));
-    await page.keyboard.press("Control+V");
+    await page.keyboard.press("ControlOrMeta+V");
     await props
       .getByRole("button", { name: "Apply rule", exact: true })
       .click();

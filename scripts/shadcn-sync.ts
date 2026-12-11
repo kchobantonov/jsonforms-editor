@@ -12,14 +12,14 @@ const roots = [
 const args = process.argv.slice(2);
 if (args.includes("--help")) {
   console.log(
-    "shadcn-sync.ts [--check] [--style nova] [--ref FULL_SHA] [--stage DIRECTORY] [--write]",
+    "shadcn-sync.ts [--check] [--components command] [--style nova] [--ref FULL_SHA] [--stage DIRECTORY] [--write]",
   );
   console.log(
     "Default: read-only comparison. --write updates generated component files in the editor component root; it requires --stage. Dependencies and CSS are reported, not installed.",
   );
   process.exit(0);
 }
-const valueOptions = new Set(["--style", "--ref", "--stage"]);
+const valueOptions = new Set(["--components", "--style", "--ref", "--stage"]);
 for (let index = 0; index < args.length; index++) {
   if (valueOptions.has(args[index])) {
     index++;
@@ -70,21 +70,52 @@ const revision =
 if (!/^[a-f0-9]{40}$/.test(revision))
   throw new Error("--ref must be a full upstream commit SHA");
 const cli = await json("https://registry.npmjs.org/shadcn-svelte/latest");
-const componentNames = [
-  ...new Set(
-    (
-      await Promise.all(
-        roots.map(async (root) =>
-          (await readdir(resolve(repo, root), { withFileTypes: true }))
-            .filter((entry) => entry.isDirectory())
-            .map((entry) => entry.name),
-        ),
-      )
-    ).flat(),
-  ),
-].sort();
+const componentNames =
+  option("--components")?.split(",") ??
+  [
+    ...new Set(
+      (
+        await Promise.all(
+          roots.map(async (root) =>
+            (await readdir(resolve(repo, root), { withFileTypes: true }))
+              .filter(
+                (entry) =>
+                  entry.isDirectory() &&
+                  !["stepper", "tags-input"].includes(entry.name),
+              )
+              .map((entry) => entry.name),
+          ),
+        )
+      ).flat(),
+    ),
+  ].sort();
+if (componentNames.some((name) => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)))
+  throw new Error("Invalid component name");
 const alias = "@jsonforms-svelte-shadcn-ui";
 function imports(content: string, target: string) {
+  const icons = new Set<string>();
+  content = content.replace(
+    /<IconPlaceholder\b([\s\S]*?)\/>/g,
+    (_match, props: string) => {
+      const icon = props.match(/\blucide="([A-Za-z]+Icon)"/)?.[1];
+      if (!icon) throw new Error(`Review icon placeholder in ${target}`);
+      icons.add(icon);
+      const className = props.match(/\bclass="([^"]+)"/)?.[1];
+      return `<${icon}${className ? ` class="${className}"` : ""} />`;
+    },
+  );
+  if (icons.size) {
+    content = content.replace(
+      /import IconPlaceholder from ["']\$lib\/components\/icon-placeholder\/icon-placeholder\.svelte["'];/,
+      [...icons]
+        .sort()
+        .map(
+          (icon) =>
+            `import ${icon} from '@lucide/svelte/icons/${icon.replace(/Icon$/, "").replace(/[A-Z]/g, (letter, index) => `${index ? "-" : ""}${letter.toLowerCase()}`)}';`,
+        )
+        .join("\n"),
+    );
+  }
   return content
     .replaceAll("$UTILS$", `${alias}/utils`)
     .replaceAll("$UI$", alias)
@@ -259,7 +290,7 @@ console.log(differing.map((component) => component.name).join(", "));
 if (stage) console.log(`Snapshot and detailed report: ${resolve(stage)}`);
 if (write)
   console.log(
-    "Updated generated files in all three copies. Review dependencies, theme CSS and removed upstream files before committing.",
+    "Updated generated files in the editor component tree. Review dependencies, theme CSS and removed upstream files before committing.",
   );
 if (extraFiles.length)
   console.log(

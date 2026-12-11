@@ -1,35 +1,34 @@
+import {
+  openEditor,
+  trackChanges,
+  resetDesignerScroll,
+  beginPointerDrag,
+} from "./editor-page.ts";
 import assert from "node:assert/strict";
 import { chromium, type Locator } from "playwright";
 const browser = await chromium.launch({ headless: true });
 try {
   for (const integration of ["webcomponent", "native"]) {
-    const page = await browser.newPage({
-      viewport: { width: 1600, height: 1100 },
-    });
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    page.on("console", (m) => {
-      if (m.type() === "error") console.log(m.text());
-    });
-    await page.goto(process.env.EDITOR_DEMO_URL ?? "http://127.0.0.1:4178");
-    await page
-      .getByRole("heading", { name: "Form Definition", exact: true })
-      .waitFor();
-    await page.locator("#integration").selectOption(integration);
+    const { page, errors } = await openEditor(
+      browser,
+      integration,
+      {
+        viewport: { width: 1600, height: 1100 },
+      },
+      {
+        waitForHeading: true,
+        beforeGoto: (page) => {
+          page.on("console", (m) => {
+            if (m.type() === "error") console.log(m.text());
+          });
+        },
+      },
+    );
     await page.locator("#example").selectOption("main");
     await page
       .getByRole("heading", { name: "Form Definition", exact: true })
       .waitFor();
-    await page.evaluate(() => {
-      window.changes = [];
-      document
-        .querySelector("#editor-host")!
-        .addEventListener("document-change", (e) =>
-          window.changes.push(
-            (e as CustomEvent<(typeof window.changes)[number]>).detail,
-          ),
-        );
-    });
+    await trackChanges(page);
     const inspector = page.getByRole("complementary", { name: "Properties" });
     const before = (await inspector.boundingBox())!;
     const handle = page.getByRole("separator", {
@@ -51,20 +50,16 @@ try {
     const shifted = (await separator.boundingBox())!;
     assert.ok(shifted.x > box.x + 20, "pointer splitter moves");
     // Palette insertion goes through real svelte-dnd-action pointer events.
-    const source = page.locator('[aria-label="Components"] .drag-item[aria-label="textarea"]');
+    const source = page.locator(
+      '[aria-label="Components"] .drag-item[aria-label="textarea"]',
+    );
     const target = page.locator("[data-drop-target]").first();
     async function drag(source: Locator, target: Locator) {
       await source.scrollIntoViewIfNeeded();
-      await page.locator(".designer-pane").evaluate(element => { element.scrollTop = 0; });
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await resetDesignerScroll(page);
       const a = (await source.boundingBox())!,
         b = (await target.boundingBox())!;
-      await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(a.x + a.width / 2 + 12, a.y + a.height / 2, {
-        steps: 5,
-      });
-      await page.waitForTimeout(150);
+      await beginPointerDrag(page, a);
       await page.mouse.move(b.x + b.width / 2, Math.min(b.y + 25, 950), {
         steps: 25,
       });
@@ -133,7 +128,9 @@ try {
       JSON.stringify(window.changes.at(-1)!.document.schema),
     );
     await drag(
-      page.getByRole("tree", { name: "Schema", exact: true }).getByRole("button", { name: "firstName", exact: true }),
+      page
+        .getByRole("tree", { name: "Schema", exact: true })
+        .getByRole("button", { name: "firstName", exact: true }),
       target,
     );
     await page.waitForFunction(() =>
@@ -159,7 +156,9 @@ try {
     const lastTab = (await tabs.count()) - 1;
     await tabs.last().click();
     await drag(
-      page.locator('[aria-label="Components"] .drag-item[aria-label="textarea"]'),
+      page.locator(
+        '[aria-label="Components"] .drag-item[aria-label="textarea"]',
+      ),
       page.locator("[data-drop-target]").nth(1),
     );
     await page.waitForFunction(

@@ -2,8 +2,13 @@
   import { useEditorI18n } from "../../i18n/context.js";
   const i18n = useEditorI18n();
   import { onMount, getContext } from "svelte";
-  import { previewConfigContext, type PreviewConfigProvider } from "../../preview-config.js";
-  const defaultConfig = getContext<PreviewConfigProvider | undefined>(previewConfigContext);
+  import {
+    previewConfigContext,
+    type PreviewConfigProvider,
+  } from "../../preview-config.js";
+  const defaultConfig = getContext<PreviewConfigProvider | undefined>(
+    previewConfigContext,
+  );
   import { runtimeControlStyles } from "../../theme/runtime-controls.js";
   import type { InitialForm, JsonValue } from "../../document/types.js";
   let {

@@ -28,7 +28,6 @@ document.body.append(editor);
 
 Assign initial properties before attachment, after registration. Values are copied on session creation; ordinary initialForm property echoes do not reset the current session. The host currently replaces the element to load another form after resolving unsaved changes. The full guarded replacement/save-acknowledgment API remains planned. `document-id` and `editor-mode` attributes are supported.
 
-
 Build from the repository root with `pnpm editor:build`. See the [native editor README](../jsonforms-svelte-editor/README.md) for current capabilities and limitations.
 
 ## Shared shadcn sources

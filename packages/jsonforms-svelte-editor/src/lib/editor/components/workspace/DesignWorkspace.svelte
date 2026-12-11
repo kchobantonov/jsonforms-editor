@@ -47,7 +47,9 @@
       ),
     ),
   );
-  $effect(() => { session.previewData = outputData; });
+  $effect(() => {
+    session.previewData = outputData;
+  });
   $effect(() => {
     const data =
       session.document.data === undefined ? {} : session.document.data;
@@ -69,14 +71,26 @@
               <PanelHeading title="Form Definition"
                 ><FormLanguages {session} /></PanelHeading
               >
-              <div class="design-sheet" class:empty-design-sheet={!session.document.uischema}>
+              <div
+                class="design-sheet"
+                class:empty-design-sheet={!session.document.uischema}
+              >
                 {#if session.document.uischema}
                   <CanvasNode node={session.layout} {session} {mode} />
                 {:else}
-                  <DragZone {session} sourceItems={session.items(session.layout)}
-                    targetId={elementId(session.layout)} label="Form Definition" handles>
+                  <DragZone
+                    {session}
+                    sourceItems={session.items(session.layout)}
+                    targetId={elementId(session.layout)}
+                    label="Form Definition"
+                    handles
+                  >
                     {#snippet children(item)}
-                      {#if item.node}<CanvasNode node={item.node} {session} {mode} />{/if}
+                      {#if item.node}<CanvasNode
+                          node={item.node}
+                          {session}
+                          {mode}
+                        />{/if}
                     {/snippet}
                   </DragZone>
                 {/if}

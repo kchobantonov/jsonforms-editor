@@ -1,3 +1,4 @@
+import { releaseManifest } from "./release-manifest.mjs";
 import { execFileSync } from "node:child_process";
 import {
   mkdtempSync,
@@ -56,29 +57,12 @@ try {
     run("tar", ["-xzf", raw, "-C", unpack]);
     const packedRoot = path.join(unpack, "package");
     const manifestPath = path.join(packedRoot, "package.json");
-    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-    manifest.version = versions.get(original.name) ?? original.version;
-    for (const field of [
-      "dependencies",
-      "devDependencies",
-      "peerDependencies",
-      "optionalDependencies",
-    ]) {
-      for (const [name, range] of Object.entries(original[field] ?? {})) {
-        if (range.startsWith("workspace:") && versions.has(name)) {
-          const prefix = range.slice("workspace:".length);
-          manifest[field][name] =
-            (prefix === "^" || prefix === "~" ? prefix : "") +
-            versions.get(name);
-        }
-      }
-    }
+    const manifest = releaseManifest(
+      original,
+      JSON.parse(readFileSync(manifestPath, "utf8")),
+      versions,
+    );
     writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
-    if (/"(?:workspace|catalog|link|file):/.test(JSON.stringify(manifest))) {
-      throw new Error(
-        `${manifest.name}: unresolved local dependency in packed manifest`,
-      );
-    }
     run("pnpm", [
       "--filter",
       original.name,

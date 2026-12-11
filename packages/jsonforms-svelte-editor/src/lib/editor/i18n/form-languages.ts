@@ -1,4 +1,5 @@
-import { clone, object, type Document } from "../document/commands/index.js";
+import { clone, object } from "../document/value.js";
+import type { Document } from "../document/commands/index.js";
 export function formLanguages(translations: unknown): string[] {
   return Object.entries(object(translations))
     .filter(

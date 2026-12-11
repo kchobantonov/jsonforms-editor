@@ -12,7 +12,11 @@ export function schemaOccurrences(root: Node | undefined): SchemaOccurrence[] {
     const label = `${String(node.label || node.type)}${path.length ? ` [${path.at(-1)! + 1}]` : ""}`;
     const next = [...trail, label];
     if (node.type === "Control" && typeof node.scope === "string")
-      result.push({ path, label: next.join(" / "), scope: node.scope === "#/" ? "#" : node.scope });
+      result.push({
+        path,
+        label: next.join(" / "),
+        scope: node.scope === "#/" ? "#" : node.scope,
+      });
     node.elements?.forEach((child, index) =>
       visit(child, [...path, index], next),
     );
@@ -21,7 +25,10 @@ export function schemaOccurrences(root: Node | undefined): SchemaOccurrence[] {
   return result;
 }
 /** Include fields rendered implicitly by object controls, without inventing placements. */
-export function usedSchemaScopes(root: SchemaTreeNode, layout: Node | undefined): Set<string> {
+export function usedSchemaScopes(
+  root: SchemaTreeNode,
+  layout: Node | undefined,
+): Set<string> {
   const nodes = new Map<string, SchemaTreeNode>();
   function index(node: SchemaTreeNode) {
     nodes.set(node.pointer, node);
@@ -34,7 +41,8 @@ export function usedSchemaScopes(root: SchemaTreeNode, layout: Node | undefined)
     const schema = nodes.get(scope);
     if (!schema) return;
     used.add(scope);
-    if (!schema.type.split(" | ").includes("object") || active.has(scope)) return;
+    if (!schema.type.split(" | ").includes("object") || active.has(scope))
+      return;
     active.add(scope);
     const detail = object(object(ui.options).detail);
     if (typeof detail.type === "string") {
@@ -48,10 +56,13 @@ export function usedSchemaScopes(root: SchemaTreeNode, layout: Node | undefined)
     active.delete(scope);
   }
   function visit(ui: Node, base: string) {
-    if (ui.type === "Control" && typeof ui.scope === "string" &&
-        (ui.scope === "#" || ui.scope.startsWith("#/")))
+    if (
+      ui.type === "Control" &&
+      typeof ui.scope === "string" &&
+      (ui.scope === "#" || ui.scope.startsWith("#/"))
+    )
       control(ui.scope === "#/" ? base : base + ui.scope.slice(1), ui);
-    ui.elements?.forEach(child => visit(child, base));
+    ui.elements?.forEach((child) => visit(child, base));
   }
   if (layout) visit(layout, "#");
   return used;

@@ -22,14 +22,16 @@
   const fullRoot = $derived(schemaTree(session.document.schema));
   const unusedRoot = $derived(
     unusedOnly
-      ? unusedSchemaTree(
-          fullRoot,
-          usedSchemaScopes(fullRoot, session.layout),
-        )
+      ? unusedSchemaTree(fullRoot, usedSchemaScopes(fullRoot, session.layout))
       : fullRoot,
   );
-  const root = $derived(unusedRoot ? filterSchemaTree(unusedRoot, query) : undefined);
-  const tree = createTreeState(() => root ?? { ...fullRoot, children: [] }, () => !!query.trim());
+  const root = $derived(
+    unusedRoot ? filterSchemaTree(unusedRoot, query) : undefined,
+  );
+  const tree = createTreeState(
+    () => root ?? { ...fullRoot, children: [] },
+    () => !!query.trim(),
+  );
   const items = $derived<DragItem[]>(
     root
       ? [
@@ -47,20 +49,26 @@
 <aside aria-label="Schema tree">
   <div class="panel-heading">
     <h2>{i18n.t("Schema tree")}</h2>
-
   </div>
-  <Input type="search" aria-label={i18n.t("Filter properties")} placeholder={i18n.t("Filter properties")} bind:value={query} />
-    <div class="schema-filter">
-      <Checkbox id={filterId} bind:checked={unusedOnly} /><Label for={filterId}
-        >{i18n.t("Show unused fields only")}</Label
-      >
-    </div>
+  <Input
+    type="search"
+    aria-label={i18n.t("Filter properties")}
+    placeholder={i18n.t("Filter properties")}
+    bind:value={query}
+  />
+  <div class="schema-filter">
+    <Checkbox id={filterId} bind:checked={unusedOnly} /><Label for={filterId}
+      >{i18n.t("Show unused fields only")}</Label
+    >
+  </div>
   <p class="muted">
     {i18n.t("Drag to add. Click to select a field or its existing control.")}
   </p>
   {#if !root}<SchemaActions node={fullRoot} {session} />
     <p class="muted">
-      {i18n.t(query.trim() ? "No matching fields." : "All fields are already placed.")}
+      {i18n.t(
+        query.trim() ? "No matching fields." : "All fields are already placed.",
+      )}
     </p>{/if}
   <div role="tree" aria-label="Schema">
     <DragZone

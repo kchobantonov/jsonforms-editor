@@ -1,13 +1,26 @@
 <script lang="ts">
   import ColumnResizeHandle from "../components/Canvas/ColumnResizeHandle.svelte";
-  import { horizontalLayoutWidths } from "@chobantonov/jsonforms-svelte";
+  import {
+    containerStyle,
+    itemSizing,
+    resolveGap,
+    resolveGridColumns,
+    resolveMinItemWidth,
+    type LayoutContainerOptions,
+  } from "@chobantonov/jsonforms-svelte-renderer-common";
+  import type { UISchemaElement } from "@jsonforms/core";
+  import {
+    previewConfigContext,
+    type PreviewConfigProvider,
+  } from "../preview-config.js";
+  import { object } from "../document/value.js";
   import {
     dndzone,
     dragHandleZone,
     TRIGGERS,
     type DndEvent,
   } from "svelte-dnd-action";
-  import { untrack, type Snippet } from "svelte";
+  import { getContext, untrack, type Snippet } from "svelte";
   import type { DragItem } from "./payloads.js";
   import type { EditorSession } from "../document/history-store.svelte.js";
   let {
@@ -18,6 +31,7 @@
     label,
     handles = false,
     horizontal = false,
+    layoutOptions,
     autoAriaDisabled = false,
     children,
   }: {
@@ -28,6 +42,7 @@
     label: string;
     handles?: boolean;
     horizontal?: boolean;
+    layoutOptions?: LayoutContainerOptions;
     autoAriaDisabled?: boolean;
     children: Snippet<[DragItem]>;
   } = $props();
@@ -38,17 +53,38 @@
   });
   const sized = $derived(horizontal && group === "elements");
   let resizing = $state<{ id: string; columns: number } | undefined>();
+  const defaultConfig = getContext<PreviewConfigProvider | undefined>(
+    previewConfigContext,
+  );
+  const config = $derived({ ...defaultConfig?.(), ...session.document.config });
+  const grid = $derived(resolveGridColumns(layoutOptions, config));
+  const gap = $derived(resolveGap(layoutOptions, config, "row"));
+  const container = $derived(containerStyle(layoutOptions, config, "row"));
   const widths = $derived(
-    horizontalLayoutWidths(
-      items.map((item) =>
-        resizing?.id === item.id ? resizing.columns : item.node?.options &&
-        typeof item.node.options === "object" &&
-        !Array.isArray(item.node.options)
-          ? item.node.options.columns
-          : undefined,
-      ),
-      "12px",
-    ),
+    items.map((item) => {
+      const options = object(item.node?.options);
+      const layout = object(options.layout);
+      const span = resizing?.id === item.id ? resizing.columns : layout.span;
+      const element = {
+        ...item.node,
+        options: { ...options, layout: { ...layout, span } },
+      };
+      const sizing = itemSizing(
+        element as UISchemaElement,
+        "row",
+        grid,
+        gap,
+        resolveMinItemWidth(layoutOptions, config),
+      );
+      return {
+        ...sizing,
+        columns:
+          typeof span === "number" && span > 0
+            ? Math.min(span, grid)
+            : undefined,
+        resizable: layout.width === undefined && layout.weight === undefined,
+      };
+    }),
   );
   const disabled = $derived(
     session.locked ||
@@ -101,6 +137,10 @@
 <div
   class="drag-zone"
   class:horizontal
+  style:gap={sized ? container.gap : undefined}
+  style:flex-wrap={sized ? container.flexWrap : undefined}
+  style:align-items={sized ? container.alignItems : undefined}
+  style:justify-content={sized ? container.justifyContent : undefined}
   use:action={options}
   onconsider={consider}
   onfinalize={finalize}
@@ -109,9 +149,15 @@
 >
   {#each items as item, index (item.id)}<div
       class="drag-item"
-      style={sized ? widths[index]?.style : undefined}
+      style:flex={sized ? widths[index]?.style.flex : undefined}
+      style:width={sized ? widths[index]?.style.width : undefined}
+      style:height={sized ? widths[index]?.style.height : undefined}
+      style:min-width={sized ? widths[index]?.style.minWidth : undefined}
+      style:max-width={sized ? widths[index]?.style.maxWidth : undefined}
+      style:min-height={sized ? widths[index]?.style.minHeight : undefined}
+      style:max-height={sized ? widths[index]?.style.maxHeight : undefined}
       data-columns={sized ? widths[index]?.columns : undefined}
-      title={sized ? widths[index]?.diagnostic : undefined}
+      title={sized ? widths[index]?.diagnostics.join(" ") : undefined}
       data-is-dnd-shadow-item-hint={item.isDndShadowItem || undefined}
       aria-label={item.label}
       aria-disabled={session.locked}
@@ -119,10 +165,17 @@
       {#if item.isDndShadowItem}<div class="drag-placeholder">
           {item.label}
         </div>{:else}{@render children(item)}
-        {#if sized && targetId && item.node}
-          <ColumnResizeHandle {session} elementId={item.id} label={String(item.node.label ?? item.node.scope ?? item.label)}
-            columns={widths[index].columns} rowItems={widths.filter(width => width.row === widths[index].row).length}
-            onpreview={(columns) => resizing = columns === undefined ? undefined : { id: item.id, columns }} />
+        {#if sized && targetId && item.node && widths[index].resizable}
+          <ColumnResizeHandle
+            {session}
+            elementId={item.id}
+            label={String(item.node.label ?? item.node.scope ?? item.label)}
+            columns={widths[index].columns}
+            {grid}
+            onpreview={(columns) =>
+              (resizing =
+                columns === undefined ? undefined : { id: item.id, columns })}
+          />
         {/if}
       {/if}
     </div>{/each}

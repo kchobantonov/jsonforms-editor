@@ -6,7 +6,7 @@
   import Trash2 from "@lucide/svelte/icons/trash-2";
   import * as Dialog from "@jsonforms-svelte-shadcn-ui/dialog/index.js";
   import * as Select from "@jsonforms-svelte-shadcn-ui/select/index.js";
-  import Button from "@jsonforms-svelte-shadcn-ui/button/button.svelte";
+  import DialogActions from "../shared/DialogActions.svelte";
   import Input from "@jsonforms-svelte-shadcn-ui/input/input.svelte";
   import Label from "@jsonforms-svelte-shadcn-ui/label/label.svelte";
   import { getContext } from "svelte";
@@ -18,7 +18,11 @@
   } from "../../document/schema-edit.js";
   import type { SchemaTreeNode } from "../../document/schema-tree.js";
   import type { EditorSession } from "../../document/history-store.svelte.js";
-  let { node, session, onrename }: { node: SchemaTreeNode; session: EditorSession; onrename?: () => void } =
+  let {
+    node,
+    session,
+    onrename,
+  }: { node: SchemaTreeNode; session: EditorSession; onrename?: () => void } =
     $props();
   const i18n = useEditorI18n();
   const target = getContext<() => HTMLElement | undefined>(editorPortalTarget);
@@ -82,6 +86,14 @@
   }
 </script>
 
+{#snippet options(values: string[])}
+  <Select.Content portalProps={{ disabled: true }}>
+    {#each values as choice}<Select.Item value={choice} label={choice}
+        >{choice}</Select.Item
+      >{/each}
+  </Select.Content>
+{/snippet}
+
 <div class="schema-actions">
   {#if node.type.split(" | ").includes("object")}
     <IconAction
@@ -141,12 +153,7 @@
               aria-label={i18n.t("Schema type or definition")}
               >{type}</Select.Trigger
             >
-            <Select.Content portalProps={{ disabled: true }}
-              >{#each choices as choice}<Select.Item
-                  value={choice}
-                  label={choice}>{choice}</Select.Item
-                >{/each}</Select.Content
-            >
+            {@render options(choices)}
           </Select.Root>
         </div>
       {/if}
@@ -161,12 +168,11 @@
               aria-label={i18n.t("Additional types")}
               >{additionalTypes.join(", ") || i18n.t("None")}</Select.Trigger
             >
-            <Select.Content portalProps={{ disabled: true }}>
-              {#each choices.filter((choice) => !choice.startsWith("#/") && choice !== type) as choice}
-                <Select.Item value={choice} label={choice}>{choice}</Select.Item
-                >
-              {/each}
-            </Select.Content>
+            {@render options(
+              choices.filter(
+                (choice) => !choice.startsWith("#/") && choice !== type,
+              ),
+            )}
           </Select.Root>
         </div>
       {/if}
@@ -178,23 +184,16 @@
               id={`${id}-items`}
               aria-label={i18n.t("Array item type")}>{itemType}</Select.Trigger
             >
-            <Select.Content portalProps={{ disabled: true }}
-              >{#each choices.filter((choice) => choice !== "array") as choice}<Select.Item
-                  value={choice}
-                  label={choice}>{choice}</Select.Item
-                >{/each}</Select.Content
-            >
+            {@render options(choices.filter((choice) => choice !== "array"))}
           </Select.Root>
         </div>
       {/if}
-      {#if error}<p role="alert">{error}</p>{/if}
-      <Dialog.Footer
-        ><Button type="button" variant="outline" onclick={() => (open = false)}
-          >{i18n.t("Cancel")}</Button
-        ><Button type="submit" disabled={session.locked}
-          >{i18n.t(action === "delete" ? "Delete" : "Save")}</Button
-        ></Dialog.Footer
-      >
+      <DialogActions
+        {error}
+        locked={session.locked}
+        submitLabel={i18n.t(action === "delete" ? "Delete" : "Save")}
+        oncancel={() => (open = false)}
+      />
     </form>
   </Dialog.Content>
 </Dialog.Root>

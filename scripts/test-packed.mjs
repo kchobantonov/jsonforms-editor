@@ -1,13 +1,21 @@
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { createServer } from "node:net";
+import {
+  cpSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
+import { withDemoPreview } from "./demo-preview.mjs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 
 const source = fileURLToPath(new URL("../", import.meta.url));
 const artifacts = path.resolve(
-  process.argv[2] ?? "/tmp/jsonforms-release-packs",
+  process.argv[2] === "--editor"
+    ? path.join(tmpdir(), "jsonforms-editor-release-packs")
+    : (process.argv[2] ?? "/tmp/jsonforms-release-packs"),
 );
 const overrides = JSON.parse(
   readFileSync(path.join(artifacts, "overrides.json"), "utf8"),
@@ -49,50 +57,30 @@ const run = (args, env = {}) => {
 };
 run(["install", "--no-frozen-lockfile"]);
 run(["install", "--frozen-lockfile", "--offline"]);
+// A workspace link would test source again instead of the release artifact.
+const demoRoot = path.join(workspace, "apps/jsonforms-svelte-editor-demo");
+const demo = JSON.parse(
+  readFileSync(path.join(demoRoot, "package.json"), "utf8"),
+);
+for (const name of Object.keys(overrides)) {
+  if (!demo.dependencies?.[name]) continue;
+  const installed = realpathSync(path.join(demoRoot, "node_modules", name));
+  if (
+    installed.startsWith(
+      realpathSync(path.join(workspace, "packages")) + path.sep,
+    )
+  ) {
+    throw new Error(`${name}: expected a packed dependency, got ${installed}`);
+  }
+}
+
 run(["build"]);
-run(["check"]);
+run(["typecheck"]);
 run(["test"]);
 async function browserTest(args) {
-  const reservation = createServer();
-  await new Promise((resolve) => reservation.listen(0, "127.0.0.1", resolve));
-  const port = reservation.address().port;
-  await new Promise((resolve) => reservation.close(resolve));
-  const url = `http://127.0.0.1:${port}`;
-  const server = spawn(
-    "pnpm",
-    [
-      "--filter",
-      "jsonforms-svelte-editor-demo",
-      "exec",
-      "vite",
-      "preview",
-      "--host",
-      "127.0.0.1",
-      "--port",
-      String(port),
-      "--strictPort",
-    ],
-    { cwd: workspace, stdio: "inherit", detached: true },
+  await withDemoPreview({ cwd: workspace }, (url) =>
+    run(args, { EDITOR_DEMO_URL: url }),
   );
-  try {
-    let ready = false;
-    for (let attempt = 0; attempt < 100; attempt++) {
-      if (server.exitCode !== null) throw new Error("Preview server exited");
-      try {
-        if ((await fetch(url)).ok) {
-          ready = true;
-          break;
-        }
-      } catch {}
-      await new Promise((resolve) => setTimeout(resolve, 200));
-    }
-    if (!ready) throw new Error("Preview server did not start");
-    run(args, { EDITOR_DEMO_URL: url });
-  } finally {
-    try {
-      process.kill(-server.pid, "SIGTERM");
-    } catch {}
-  }
 }
 await browserTest([
   "--filter",

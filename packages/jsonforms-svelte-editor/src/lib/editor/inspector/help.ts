@@ -7,7 +7,8 @@ export const fieldHelp: Record<string, string> = {
   src: "URL of the image to display.",
   alt: "Text alternative describing the image for people using a screen reader.",
   layoutType: "Arrange the existing child elements vertically or horizontally.",
-  itemTypes: "Allowed JSON value types for each array item. Select multiple types to allow a union.",
+  itemTypes:
+    "Allowed JSON value types for each array item. Select multiple types to allow a union.",
   schemaTypes:
     "Allowed JSON value types. Select more than one to allow a union, such as string and null.",
   schemaTitle:
@@ -49,7 +50,7 @@ export const fieldHelp: Record<string, string> = {
   minProperties: "Minimum number of properties present in an object.",
   maxProperties: "Maximum number of properties present in an object.",
   columns:
-    "Width within a horizontal layout, from 2 to 16 columns. Auto shares the remaining space.",
+    "Span within the parent horizontal layout grid (16 columns by default). Auto shares the remaining space.",
   collapsible: "Allow the user to expand and collapse this group.",
   collapsed: "Start the group collapsed when the form is opened.",
   showDataIndicator: "Show an indicator when this group contains data.",

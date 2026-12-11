@@ -1,3 +1,4 @@
+import { openEditor, trackChanges } from "./editor-page.ts";
 import type {} from "./browser-types.ts";
 import { dragPalette } from "./drag-palette.ts";
 import { selectSource } from "./source-selection.ts";
@@ -6,32 +7,27 @@ import { chromium, type Page } from "playwright";
 const browser = await chromium.launch({ headless: true });
 let page!: Page;
 try {
-  page = await browser.newPage({
-    viewport: { width: 1500, height: 1100 },
-    permissions: ["clipboard-read", "clipboard-write"],
-  });
-  await page.context().tracing.start({ screenshots: true, snapshots: true });
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.stack || error.message));
-  await page.goto(process.env.EDITOR_DEMO_URL ?? "http://127.0.0.1:4178");
-  await page
-    .getByRole("heading", { name: "Form Definition", exact: true })
-    .waitFor();
-  await page
-    .locator("#integration")
-    .selectOption(process.env.EDITOR_INTEGRATION ?? "webcomponent");
+  const opened = await openEditor(
+    browser,
+    process.env.EDITOR_INTEGRATION ?? "webcomponent",
+    {
+      viewport: { width: 1500, height: 1100 },
+      permissions: ["clipboard-read", "clipboard-write"],
+    },
+    {
+      onPage: (created) => {
+        page = created;
+      },
+      trace: true,
+      stackErrors: true,
+      waitForHeading: true,
+    },
+  );
+  page = opened.page;
+  const errors = opened.errors;
   await page.locator("#example").selectOption("main");
   assert.ok((await page.locator("#example option").count()) > 10);
-  await page.evaluate(() => {
-    window.changes = [];
-    document
-      .querySelector("#editor-host")!
-      .addEventListener("document-change", (event) =>
-        window.changes.push(
-          (event as CustomEvent<(typeof window.changes)[number]>).detail,
-        ),
-      );
-  });
+  await trackChanges(page);
   await dragPalette(page, "textarea");
   await page.waitForFunction(() =>
     window.changes

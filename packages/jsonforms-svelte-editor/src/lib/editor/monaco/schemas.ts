@@ -22,11 +22,25 @@ const node = {
       ],
     },
     scope: { type: "string" },
+    size: { type: ["number", "string"] },
+    src: { type: "string" },
+    alt: { type: "string" },
     label: { type: ["string", "boolean"] },
     elements: { type: "array", items: { $ref: "#/definitions/node" } },
     options: {
       type: "object",
-      properties: { columns: { anyOf: [{ type: "integer", minimum: 2, maximum: 16 }, { enum: ["auto", null] }], description: "Width within a 16-column HorizontalLayout row. Auto shares remaining space." }, multi: { type: "boolean" }, variant: { type: "string" }, height: { type: "number", minimum: 0, default: 32 }, src: { type: "string" }, alt: { type: "string" }, format: { type: "string" } },
+      properties: {
+        layout: {
+          type: "object",
+          properties: { span: { type: "integer", minimum: 1 } },
+          description:
+            "Child sizing within its parent layout. Omit span for Auto.",
+        },
+        gridColumns: { type: "integer", minimum: 1 },
+        multi: { type: "boolean" },
+        variant: { type: "string" },
+        format: { type: "string" },
+      },
     },
     rule: { type: "object" },
   },

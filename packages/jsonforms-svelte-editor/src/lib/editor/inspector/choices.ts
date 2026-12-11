@@ -1,8 +1,5 @@
-import {
-  object,
-  type Node,
-  type ObjectValue,
-} from "../document/commands/index.js";
+import { object, type ObjectValue } from "../document/value.js";
+import type { Node } from "../document/commands/index.js";
 import type { JsonValue } from "../document/types.js";
 export function choiceDefinition(schema: ObjectValue) {
   const target = schema.type === "array" ? object(schema.items) : schema;

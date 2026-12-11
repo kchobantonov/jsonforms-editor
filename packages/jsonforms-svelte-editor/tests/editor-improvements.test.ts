@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vite-plus/test";
 import {
   initialize,
   updateProperties,
-} from "../dist/editor/document/commands/index.js";
-import { editSchema } from "../dist/editor/document/schema-edit.js";
+} from "../src/lib/editor/document/commands/index.js";
+import { editSchema } from "../src/lib/editor/document/schema-edit.js";
 import {
   schemaTree,
   filterSchemaTree,
-} from "../dist/editor/document/schema-tree.js";
-import { inspectorDefinition } from "../dist/editor/inspector/definition.js";
+} from "../src/lib/editor/document/schema-tree.js";
+import { inspectorDefinition } from "../src/lib/editor/inspector/definition.js";
 
 test("layout conversion preserves children, options, rules and identity", () => {
   const doc = initialize({

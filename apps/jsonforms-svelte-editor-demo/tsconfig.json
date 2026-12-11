@@ -3,22 +3,13 @@
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
-    "lib": [
-      "ES2022",
-      "DOM"
-    ],
-    "types": [
-      "vite/client"
-    ],
-    "baseUrl": ".",
+    "lib": ["ES2022", "DOM"],
+    "types": ["vite/client"],
     "paths": {
       "@jsonforms-svelte-shadcn-ui/*": [
         "../../packages/jsonforms-svelte-editor-webcomponent/src/components/ui/*"
       ]
     }
   },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.svelte"
-  ]
+  "include": ["src/**/*.ts", "src/**/*.svelte"]
 }

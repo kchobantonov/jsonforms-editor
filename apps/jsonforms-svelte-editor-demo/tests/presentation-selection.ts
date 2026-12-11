@@ -1,3 +1,4 @@
+import { openEditor, trackChanges, ensureExpanded } from "./editor-page.ts";
 import { dragPalette } from "./drag-palette.ts";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -5,22 +6,20 @@ import type {} from "./browser-types.ts";
 const browser = await chromium.launch();
 try {
   for (const integration of ["native", "webcomponent"]) {
-    const page = await browser.newPage({
+    const { page, errors } = await openEditor(browser, integration, {
       viewport: { width: 1900, height: 1300 },
     });
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(process.env.EDITOR_DEMO_URL ?? "http://127.0.0.1:4178");
-    await page.locator("#integration").selectOption(integration);
+    await page.route("**/editor-test-image.gif", (route) =>
+      route.fulfill({
+        contentType: "image/gif",
+        body: Buffer.from(
+          "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+          "base64",
+        ),
+      }),
+    );
     await dragPalette(page, "VerticalLayout");
-    await page.evaluate(() => {
-      window.changes = [];
-      document
-        .querySelector("#editor-host")!
-        .addEventListener("document-change", (event) =>
-          window.changes.push((event as CustomEvent).detail),
-        );
-    });
+    await trackChanges(page);
     for (const name of [
       "Separator",
       "Spacer",
@@ -52,9 +51,7 @@ try {
       .click();
     await inspector
       .getByRole("textbox", { name: "Image URL", exact: true })
-      .fill(
-        "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
-      );
+      .fill("editor-test-image.gif");
     await inspector
       .getByRole("textbox", { name: "Alternative text", exact: true })
       .fill("Example image");
@@ -65,17 +62,9 @@ try {
     await page
       .getByRole("button", { name: "Select #/properties/text", exact: true })
       .click();
-    if (
-      (await inspector
-        .getByRole("button", { name: "Choices", exact: true })
-        .getAttribute("aria-expanded")) !== "true"
-    ) {
-      await inspector
-        .getByRole("button", { name: "Choices", exact: true })
-        .click();
-    }
+    await ensureExpanded(inspector, "Choices");
     await inspector
-      .getByRole("button", { name: "Choice schema", exact: true })
+      .getByRole("combobox", { name: "Choice schema", exact: true })
       .click();
     await page
       .getByRole("listbox")
@@ -92,18 +81,8 @@ try {
       { const: "Option 2", title: "Option 2" },
     ]);
     assert.equal(doc.schema.properties.text.enum, undefined);
-    if (
-      (await inspector
-        .getByRole("button", { name: "Choices", exact: true })
-        .getAttribute("aria-expanded")) !== "true"
-    ) {
-      await inspector
-        .getByRole("button", { name: "Choices", exact: true })
-        .click();
-    }
-    await inspector
-      .getByRole("columnheader", { name: "Title", exact: true })
-      .waitFor();
+    await ensureExpanded(inspector, "Choices");
+    await inspector.getByRole("columnheader", { name: /^Title/ }).waitFor();
     await inspector
       .locator("tbody tr")
       .first()
@@ -133,7 +112,7 @@ try {
       exact: true,
     });
     await preview.getByRole("img", { name: "Example image" }).waitFor();
-    await preview.getByRole("button", { name: "Text", exact: true }).click();
+    await preview.getByRole("combobox", { name: "Text", exact: true }).click();
     await page
       .getByRole("listbox")
       .getByRole("option", { name: "First option", exact: true })

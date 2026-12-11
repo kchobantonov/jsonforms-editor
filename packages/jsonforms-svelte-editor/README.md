@@ -31,7 +31,7 @@ The demo's Example selector uses JSON fixtures from `@jsonforms/examples`. Sourc
 
 Import `Editor` and `InitialForm` from `@chobantonov/jsonforms-svelte-editor`. Pass `initialForm`, `documentId`, `editorMode`, `onchange(document, revision)` and `ondraft(dirty)`. The host owns loading, unsaved-change confirmation and persistence. Remount to replace a session.
 
-This workspace library currently requires Svelte/Vite and Tailwind 4 processing, and the `@jsonforms-svelte-shadcn-ui` alias mapped to the consuming host’s shadcn source directory (the demo uses `jsonforms-svelte-editor-webcomponent/src/components/ui`). Register the existing shadcn renderer custom element before mounting. The demo's Vite configuration and `NativeHost.svelte` show the integration. `pnpm test:packed` verifies native and browser integrations against installed renderer tarballs.
+This workspace library currently requires Svelte 5.49.2+ / Vite and Tailwind 4.2.1+ processing, and the `@jsonforms-svelte-shadcn-ui` alias mapped to the consuming host’s shadcn source directory (the demo uses `jsonforms-svelte-editor-webcomponent/src/components/ui`). Register the existing shadcn renderer custom element before mounting. The demo's Vite configuration and `NativeHost.svelte` show the integration. `pnpm test:packed` verifies native and browser integrations against installed renderer tarballs.
 
 ## Building blocks
 

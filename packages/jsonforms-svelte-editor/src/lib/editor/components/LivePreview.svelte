@@ -29,7 +29,7 @@
         ", ",
       )}
     </p>
-  {:else if previewSafe(document)}{#key JSON.stringify( [document.schema, document.uischema, document.uischemas], )}<Runtime
+  {:else if previewSafe(document)}{#key JSON.stringify( [document.schema, document.uischema, document.uischemas] )}<Runtime
         {form}
         {mode}
         onchange={(value) => {

@@ -33,15 +33,17 @@ export function schemaTree(
                     ? "reference"
                     : "any"),
           );
-  const children: SchemaTreeNode[] = Object.entries(object(value.properties)).map(
-    ([key, child]) =>
-      ({ ...schemaTree(
-        child,
-        `${pointer}/properties/${escapePointer(key)}`,
-        key,
-        bindable,
-      ), required: Array.isArray(value.required) && value.required.includes(key) }),
-  );
+  const children: SchemaTreeNode[] = Object.entries(
+    object(value.properties),
+  ).map(([key, child]) => ({
+    ...schemaTree(
+      child,
+      `${pointer}/properties/${escapePointer(key)}`,
+      key,
+      bindable,
+    ),
+    required: Array.isArray(value.required) && value.required.includes(key),
+  }));
   for (const keyword of ["$defs", "definitions"]) {
     for (const [name, definition] of Object.entries(object(value[keyword]))) {
       children.push(
@@ -73,7 +75,15 @@ export function schemaTree(
       ),
     ),
   );
-  return { pointer, label, type, bindable, children, description: typeof value.description === "string" ? value.description : undefined };
+  return {
+    pointer,
+    label,
+    type,
+    bindable,
+    children,
+    description:
+      typeof value.description === "string" ? value.description : undefined,
+  };
 }
 export function visibleSchemaNodes(
   root: SchemaTreeNode,
@@ -88,10 +98,19 @@ export function visibleSchemaNodes(
 }
 
 /** Keep matching descendants and their ancestors; matching containers retain their children. */
-export function filterSchemaTree(root: SchemaTreeNode, query: string): SchemaTreeNode | undefined {
+export function filterSchemaTree(
+  root: SchemaTreeNode,
+  query: string,
+): SchemaTreeNode | undefined {
   const text = query.trim().toLocaleLowerCase();
-  if (!text || `${root.label} ${root.description ?? ""} ${root.type}`.toLocaleLowerCase().includes(text)) return root;
-  const children = root.children.flatMap(child => {
+  if (
+    !text ||
+    `${root.label} ${root.description ?? ""} ${root.type}`
+      .toLocaleLowerCase()
+      .includes(text)
+  )
+    return root;
+  const children = root.children.flatMap((child) => {
     const match = filterSchemaTree(child, text);
     return match ? [match] : [];
   });

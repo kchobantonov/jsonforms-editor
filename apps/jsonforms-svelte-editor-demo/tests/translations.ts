@@ -1,17 +1,14 @@
+import { openEditor } from "./editor-page.ts";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { selectSource } from "./source-selection.ts";
 const browser = await chromium.launch();
 try {
   for (const integration of ["webcomponent", "native"]) {
-    const page = await browser.newPage({
+    const { page, errors } = await openEditor(browser, integration, {
       viewport: { width: 1900, height: 1200 },
       permissions: ["clipboard-read", "clipboard-write"],
     });
-    const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto(process.env.EDITOR_DEMO_URL ?? "http://127.0.0.1:4178");
-    await page.locator("#integration").selectOption(integration);
     await page.getByRole("radio", { name: "Validate", exact: true }).click();
     assert.equal(
       await page.getByLabel("Form language", { exact: true }).count(),
@@ -104,16 +101,14 @@ try {
     const source = page.locator(".model-source");
     await source.locator(".monaco-editor").waitFor();
     await selectSource(page, "translations");
-    let lines = await source.locator(".view-lines").innerText();
-    const deadline = Date.now() + 5000;
-    while (!lines.includes("custom") && Date.now() < deadline) {
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      lines = await source.locator(".view-lines").innerText();
-    }
-    assert.ok(
-      lines.includes("custom"),
-      "translation prefix is present in model JSON",
-    );
+    // Monaco virtualizes its lines; copy the whole document to verify all locales.
+    await source
+      .locator(".monaco-editor")
+      .click({ position: { x: 100, y: 30 } });
+    await page.keyboard.press("ControlOrMeta+A");
+    await page.keyboard.press("ControlOrMeta+C");
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    assert.match(text, /custom/, "translation prefix is present in model JSON");
     const apply = source.getByRole("button", { name: "Apply", exact: true });
     const editorBox = (await source.locator(".monaco-editor").boundingBox())!;
     assert.ok(
@@ -123,7 +118,7 @@ try {
     await source
       .locator(".monaco-editor")
       .click({ position: { x: 100, y: 30 } });
-    await page.keyboard.press("Control+A");
+    await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.type("{");
     await apply.hover();
     await page

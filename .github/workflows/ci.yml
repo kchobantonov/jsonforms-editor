@@ -10,61 +10,123 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  fallow:
+    name: Fallow changed-code audit
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          node-version-file: .node-version
+          cache: true
+          run-install: false
+      - name: Install dependencies
+        run: vp install --frozen-lockfile
+      - name: Audit introduced findings
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: pnpm run fallow:audit --base "$BASE_SHA" --format github-summary | tee -a "$GITHUB_STEP_SUMMARY"
+
+  build:
+    # Keep the runner compatible with the pinned Playwright Chromium build.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Make Changesets base branch available
         if: github.event_name == 'pull_request'
         run: git show-ref --verify --quiet refs/heads/master || git branch master origin/master
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.21.2
         with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build:pages
-      - run: pnpm check
-      - run: pnpm test
+          node-version-file: .node-version
+          cache: true
+          run-install: false
+      - name: Install dependencies
+        run: vp install --frozen-lockfile
+      - name: Test release policy
+        run: vp run test:release
+      - name: Build workspace
+        run: vp run build
+      - name: Build VS Code extension
+        run: pnpm --filter jsonforms-svelte-editor-vscode build
+      - name: Check workspace and browser test types
+        run: vp run check
       - name: Validate release tarballs
         run: node scripts/pack-release.mjs
-      - name: Install Playwright
+      - name: Install Playwright browser
         run: pnpm --filter jsonforms-svelte-editor-demo exec playwright install --with-deps chromium
-      - name: Test deployed demo path
-        run: node scripts/test-demo.mjs --pages
+      - name: Run public package tests with coverage
+        run: vp run test-cov
+      - name: Run VS Code support tests
+        run: pnpm --filter jsonforms-svelte-editor-vscode test
+      - name: Upload coverage reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-reports
+          path: coverage/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish coverage to Coveralls
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          file: coverage/lcov.info
+          format: lcov
+      - name: Test packed editor packages
+        run: vp run test:packed:editor
       - name: Retain release tarballs
         uses: actions/upload-artifact@v4
         with:
           name: release-tarballs
           path: /tmp/jsonforms-editor-release-packs/*.tgz
-      - name: Prepare Pages artifact
-        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: apps/jsonforms-svelte-editor-demo/dist
+          if-no-files-found: error
       - name: Build regression fixtures
         run: pnpm --filter jsonforms-svelte-editor-demo build --mode test
       - name: Run browser regressions
         run: node scripts/test-demo.mjs
 
+      # Build and deploy the production demo only after all checks succeed.
+      - name: Build GitHub Pages website
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        run: vp run build:pages
+      - name: Test deployed demo path
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        run: node scripts/test-demo.mjs --pages
+      - name: Upload GitHub Pages artifact
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/jsonforms-svelte-editor-demo/dist
+
   deploy:
+    name: Deploy to GitHub Pages
     if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:
       pages: write
       id-token: write
-    concurrency:
-      group: github-pages
-      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v5
-      - name: Deploy
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

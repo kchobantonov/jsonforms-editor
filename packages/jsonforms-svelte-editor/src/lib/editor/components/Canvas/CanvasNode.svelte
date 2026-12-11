@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { elementLabel, elementIcon } from "../../registrations/element-presentation.js";
+  import {
+    elementLabel,
+    elementIcon,
+  } from "../../registrations/element-presentation.js";
   import { useEditorI18n } from "../../i18n/context.js";
   const i18n = useEditorI18n();
   import RuleIndicator from "./RuleIndicator.svelte";
@@ -12,6 +15,7 @@
   import { elementId } from "../../document/identity.js";
   import { pathFor } from "../../dnd/drop-handler.js";
   import {
+    object,
     containers,
     hasScope,
     previewSafe,
@@ -70,7 +74,8 @@
     }
   }}
   class="design-node"
-  class:selected={session.hasSelection && !session.unplacedSchemaSelection &&
+  class:selected={session.hasSelection &&
+    !session.unplacedSchemaSelection &&
     path !== undefined &&
     elementId(session.node) === id}
   class:layout-node={container}
@@ -84,9 +89,13 @@
       onclick={() => {
         if (path) session.select(path);
       }}
-      ><Icon size={16} aria-hidden="true" />{node.label || i18n.t(elementLabel(node.type))}</Button
+      ><Icon size={16} aria-hidden="true" />{node.label ||
+        i18n.t(elementLabel(node.type))}</Button
     >
-    {#if Object.hasOwn(node, "rule") && path}<RuleIndicator {session} {path} />{/if}
+    {#if Object.hasOwn(node, "rule") && path}<RuleIndicator
+        {session}
+        {path}
+      />{/if}
     {#if path && session.document.uischema}<NodeActions
         {session}
         elementId={id}
@@ -137,6 +146,7 @@
         label={`${String(node.label || node.type)} children`}
         handles
         horizontal={node.type === "HorizontalLayout"}
+        layoutOptions={object(node.options)}
         >{#snippet children(item)}{#if item.node}<CanvasNode
               node={item.node}
               {session}
@@ -170,7 +180,7 @@
         if (path) session.select(path);
       }}
       ><span inert class="runtime-sample"
-        >{#key JSON.stringify( [sample.schema, sample.uischema, sample.uischemas], )}<Runtime
+        >{#key JSON.stringify( [sample.schema, sample.uischema, sample.uischemas] )}<Runtime
             form={sample}
             {mode}
             design
