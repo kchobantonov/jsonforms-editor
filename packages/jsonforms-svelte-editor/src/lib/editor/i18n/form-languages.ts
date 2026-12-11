@@ -32,3 +32,13 @@ export function addFormLanguage(document: Document, input: string): Document {
   next.translations = catalogs;
   return next;
 }
+
+export function removeFormLanguage(
+  document: Document,
+  locale: string,
+): Document {
+  if (!formLanguages(document.translations).includes(locale)) return document;
+  const next = clone(document);
+  delete object(next.translations)[locale];
+  return next;
+}

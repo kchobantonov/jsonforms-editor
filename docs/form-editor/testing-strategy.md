@@ -132,11 +132,11 @@ form and asserts exactly one selected canvas node after each insertion. An
 unresolved canvas path must never be treated as the root path for selection;
 selection highlighting compares element identities after resolving the node.
 
-Language-authoring unit tests cover empty declarations, canonical language tags,
-duplicate/invalid tags, all-locale inspector fields and independent writes.
-The translations browser workflow adds fr through the Add form language dialog alongside existing en/bg catalogs,
-fills their translations simultaneously, and verifies preview switching
-in native and web-component integration.
+Executable translation coverage includes language tag validation, flat and nested
+catalogs, and key discovery in the unit suite. The browser workflow
+`tests/translations.ts` checks the inspector tabs, locale management, table edits,
+locale column selection with ten supported languages, dialog overflow and
+maximization, undo, preview switching, and Bulgarian manager labels in both integrations.
 
 Schema authoring: `schema-edit.test.ts` exercises definitions/$defs, reference
 rewrites, escaped names, object arrays, required flags, sample-data preservation,

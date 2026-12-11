@@ -174,8 +174,8 @@ Synchronized shadcn sources are excluded from code-health findings. Their build-
 dependencies remain installed; workspace-specific exceptions document dependencies
 used only by those excluded sources.
 
-The full dead-code and duplication reports are inventories and may report existing
-issues. Review them without suppressing real findings. The separate CI pull-request
+For every change, run lint, formatting, dead-code, and duplication checks. Fix
+reported issues, including existing findings, and rerun the affected checks. The separate CI pull-request
 job runs `fallow audit` against the PR base and fails on introduced error-severity
 findings, writing a GitHub summary. `.fallow/` reports are local ignored artifacts.
 

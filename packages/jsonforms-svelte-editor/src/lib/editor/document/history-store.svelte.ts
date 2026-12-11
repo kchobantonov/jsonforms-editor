@@ -1,7 +1,9 @@
 import { setRule } from "../rules/model.js";
 import { editSchema, type SchemaEdit } from "./schema-edit.js";
 import { schemaOccurrences } from "./schema-usage.js";
-import { addFormLanguage } from "../i18n/form-languages.js";
+import { seedTranslations } from "../i18n/seed-translations.js";
+import { writeTranslation } from "../inspector/translations.js";
+import { addFormLanguage, removeFormLanguage } from "../i18n/form-languages.js";
 import { elementId } from "./identity.js";
 import { applyDrop, canDrop, pathFor } from "../dnd/drop-handler.js";
 import type { DragItem, DragPayload } from "../dnd/payloads.js";
@@ -144,6 +146,22 @@ export function createSession(
     addLanguage(locale: string) {
       if (locked) throw new Error("Apply or revert the source draft first.");
       commit(addFormLanguage(document, locale));
+    },
+    removeLanguage(locale: string) {
+      if (locked) throw new Error("Apply or revert the source draft first.");
+      commit(removeFormLanguage(document, locale));
+    },
+    seedTranslations() {
+      if (locked) throw new Error("Apply or revert the source draft first.");
+      const result = seedTranslations(document);
+      if (result.changed) commit(result.document);
+      return result.changed;
+    },
+    setTranslation(locale: string, key: string, value: string) {
+      if (locked) throw new Error("Apply or revert the source draft first.");
+      const next = clone(document);
+      writeTranslation(next, locale, key, value);
+      commit(next);
     },
     dragType,
     get dragging() {

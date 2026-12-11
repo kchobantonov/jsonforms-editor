@@ -34,7 +34,8 @@
   let inputMounted = $state(false),
     outputMounted = $state(false);
   $effect(() => {
-    viewRevision;
+    // Rerun on revision changes even when the other inputs have the same value.
+    void viewRevision;
     if (view !== "json") {
       preview = input = output = view === "validate";
       if (view === "validate") inputMounted = outputMounted = true;

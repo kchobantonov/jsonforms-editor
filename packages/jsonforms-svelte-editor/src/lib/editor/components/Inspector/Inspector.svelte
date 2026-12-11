@@ -1,6 +1,8 @@
 <script lang="ts">
   import { useEditorI18n } from "../../i18n/context.js";
   const i18n = useEditorI18n();
+  import ElementTranslations from "./ElementTranslations.svelte";
+  import { translationFields } from "../../inspector/translations.js";
   import { inspectorRenderers } from "../../inspector/renderers/index.js";
   import { inspectorDefinition } from "../../inspector/definition.js";
   import { elementId } from "../../document/identity.js";
@@ -28,6 +30,7 @@
     onchange: (value: {
       label?: string;
       multi?: boolean;
+      [key: string]: unknown;
       required?: boolean;
     }) => void;
   } = $props();
@@ -52,10 +55,7 @@
                 })),
               }
             : {}),
-          title: value.title
-            .split(" · ")
-            .map((part, index) => (index === 0 ? i18n.t(part) : part))
-            .join(" · "),
+          title: i18n.t(value.title),
         },
       ]),
     ),
@@ -97,4 +97,9 @@
           }
         }}
       />{/key}{/if}
+  {#if !schemaOnly && translationFields(node.type).length}
+    {#key elementId(node)}
+      <ElementTranslations {document} {node} {locked} {onchange} />
+    {/key}
+  {/if}
 </div>

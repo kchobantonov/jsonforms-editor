@@ -1,5 +1,5 @@
 import {
-  openEditor,
+  openDesignEditor,
   trackChanges,
   resetDesignerScroll,
   beginPointerDrag,
@@ -9,21 +9,13 @@ import { chromium, type Locator } from "playwright";
 const browser = await chromium.launch({ headless: true });
 try {
   for (const integration of ["webcomponent", "native"]) {
-    const { page, errors } = await openEditor(
-      browser,
-      integration,
-      {
-        viewport: { width: 1600, height: 1100 },
+    const { page, errors } = await openDesignEditor(browser, integration, {
+      beforeGoto: (page) => {
+        page.on("console", (m) => {
+          if (m.type() === "error") console.log(m.text());
+        });
       },
-      {
-        waitForHeading: true,
-        beforeGoto: (page) => {
-          page.on("console", (m) => {
-            if (m.type() === "error") console.log(m.text());
-          });
-        },
-      },
-    );
+    });
     await page.locator("#example").selectOption("main");
     await page
       .getByRole("heading", { name: "Form Definition", exact: true })

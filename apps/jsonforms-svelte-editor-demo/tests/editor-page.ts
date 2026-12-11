@@ -1,17 +1,19 @@
 import type { Browser, BrowserContextOptions, Locator, Page } from "playwright";
 import type {} from "./browser-types.ts";
 
+type EditorPageSettings = {
+  onPage?: (page: Page) => void;
+  trace?: boolean;
+  stackErrors?: boolean;
+  waitForHeading?: boolean;
+  beforeGoto?: (page: Page) => void;
+};
+
 export async function openEditor(
   browser: Browser,
   integration: string | undefined,
   options: BrowserContextOptions,
-  settings: {
-    onPage?: (page: Page) => void;
-    trace?: boolean;
-    stackErrors?: boolean;
-    waitForHeading?: boolean;
-    beforeGoto?: (page: Page) => void;
-  } = {},
+  settings: EditorPageSettings = {},
 ) {
   const page = await browser.newPage(options);
   settings.onPage?.(page);
@@ -21,6 +23,19 @@ export async function openEditor(
   settings.beforeGoto?.(page);
   await navigateEditor(page, integration, settings);
   return { page, errors };
+}
+
+export function openDesignEditor(
+  browser: Browser,
+  integration: string,
+  settings: EditorPageSettings = {},
+) {
+  return openEditor(
+    browser,
+    integration,
+    { viewport: { width: 1600, height: 1100 } },
+    { waitForHeading: true, ...settings },
+  );
 }
 
 function collectPageErrors(page: Page, settings: { stackErrors?: boolean }) {

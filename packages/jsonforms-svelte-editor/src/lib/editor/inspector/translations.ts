@@ -1,20 +1,128 @@
 import { formLanguages } from "../i18n/form-languages.js";
+import { object, type ObjectValue } from "../document/value.js";
 import type { InitialForm, JsonValue } from "../document/types.js";
-const record = (value: unknown): Record<string, JsonValue> =>
-  value && typeof value === "object" && !Array.isArray(value)
-    ? (value as Record<string, JsonValue>)
-    : {};
+
+const safe = (key: string) =>
+  key && !["__proto__", "constructor", "prototype"].includes(key);
+const own = (value: unknown, key: string) =>
+  Object.hasOwn(object(value), key) ? object(value)[key] : undefined;
+
+export function translationFields(type: string): [string, string, string][] {
+  const label: [string, string, string] = [
+    "translatedLabel",
+    type === "Label" ? "text" : "label",
+    "Translated label/text",
+  ];
+  if (type === "Control")
+    return [
+      label,
+      ["translatedDescription", "description", "Translated description"],
+    ];
+  return ["Group", "Category", "Label", "Button"].includes(type) ? [label] : [];
+}
+
+function catalogPath(catalog: unknown, key: string) {
+  return Object.hasOwn(object(catalog), key) ? [key] : key.split(".");
+}
+
 export function translationValue(
   document: InitialForm,
   locale: string,
-  prefix: string,
-  suffix: string,
+  key: string,
 ): JsonValue | undefined {
-  return [locale, ...prefix.split("."), suffix].reduce<JsonValue | undefined>(
-    (value, segment) => record(value)[segment],
-    document.translations,
-  );
+  const catalog = own(document.translations, locale);
+  return catalogPath(catalog, key).reduce<JsonValue | undefined>(own, catalog);
 }
+
+export function writeTranslation(
+  document: InitialForm,
+  locale: string,
+  key: string,
+  value: string,
+  missingOnly = false,
+): boolean {
+  const path = catalogPath(own(document.translations, locale), key);
+  if (![locale, ...path].every(safe)) {
+    if (missingOnly) return false;
+    throw new Error("Choose a valid translation key and locale.");
+  }
+  const existing = translationValue(document, locale, key);
+  if (value === existing || (missingOnly && existing !== undefined))
+    return false;
+  if (existing !== undefined && typeof existing !== "string")
+    throw new Error("Translation key conflicts with an existing value.");
+  if (!missingOnly && !value && existing === undefined) return false;
+  if (
+    document.translations !== undefined &&
+    object(document.translations) !== document.translations
+  )
+    throw new Error("Translations must be an object.");
+  let parent = object((document.translations ??= {}));
+  for (const segment of [locale, ...path.slice(0, -1)]) {
+    const current = own(parent, segment);
+    if (current !== undefined && object(current) !== current) {
+      if (missingOnly) return false;
+      throw new Error("Translation key conflicts with an existing value.");
+    }
+    parent = object((parent[segment] ??= {}));
+  }
+  const leaf = path.at(-1)!;
+  if (value || missingOnly) parent[leaf] = value;
+  else delete parent[leaf];
+  return true;
+}
+
+export interface TranslationElement {
+  node: ObjectValue & { type: string };
+  parents: string[];
+  registered: boolean;
+}
+
+export function* translationElements(document: InitialForm) {
+  function* visit(
+    value: unknown,
+    parents: string[],
+    registered: boolean,
+  ): Generator<TranslationElement> {
+    const node = object(value);
+    if (typeof node.type !== "string") return;
+    yield { node: node as TranslationElement["node"], parents, registered };
+    if (Array.isArray(node.elements))
+      for (const child of node.elements)
+        yield* visit(child, parents, registered);
+    const detail = object(node.options).detail;
+    if (detail && typeof detail === "object" && !Array.isArray(detail)) {
+      const scopes =
+        typeof node.scope === "string" ? [...parents, node.scope] : parents;
+      yield* visit(detail, scopes, registered);
+    }
+  }
+
+  yield* visit(document.uischema, [], false);
+  if (Array.isArray(document.uischemas))
+    for (const entry of document.uischemas)
+      yield* visit(object(entry).uischema, [], true);
+}
+
+export function translationKeys(document: InitialForm) {
+  const keys = new Set<string>();
+  function catalog(value: unknown, path: string[] = []) {
+    for (const [segment, child] of Object.entries(object(value))) {
+      const next = [...path, segment];
+      if (typeof child === "string") keys.add(next.join("."));
+      else catalog(child, next);
+    }
+  }
+  for (const locale of formLanguages(document.translations))
+    catalog(own(document.translations, locale));
+  for (const { node } of translationElements(document)) {
+    if (typeof node.i18n === "string" && node.i18n.trim())
+      for (const [, suffix] of translationFields(node.type))
+        keys.add(`${node.i18n}.${suffix}`);
+  }
+  return [...keys].sort((a, b) => a.localeCompare(b));
+}
+
 export function applyTranslations(
   document: InitialForm,
   node: Record<string, JsonValue>,
@@ -25,64 +133,21 @@ export function applyTranslations(
   const prefix = typeof data.i18n === "string" ? data.i18n.trim() : "";
   if (prefix) node.i18n = prefix;
   else delete node.i18n;
-  // Key edits select a namespace; never copy stale values from the old namespace.
-  if (!prefix || prefix !== previous) return;
+  // A key change selects a different namespace.
   if (
-    Object.keys(data).some(
-      (key) =>
-        key.startsWith("translatedLabel:") ||
-        key.startsWith("translatedDescription:"),
-    )
-  ) {
-    for (const locale of formLanguages(document.translations)) {
-      const values: Record<string, unknown> = {
-        i18n: prefix,
-        translationLocale: locale,
-      };
-      for (const field of ["translatedLabel", "translatedDescription"])
-        if (`${field}:${locale}` in data)
-          values[field] = data[`${field}:${locale}`];
-      applyTranslations(document, node, values);
-    }
-    return;
-  }
-  const locale =
-    typeof data.translationLocale === "string"
-      ? data.translationLocale.trim()
-      : "";
-  if (!locale) return;
-  const segments = [locale, ...prefix.split(".")];
-  if (
-    segments.some(
-      (key) => !key || ["__proto__", "constructor", "prototype"].includes(key),
-    )
+    !prefix ||
+    prefix !== previous ||
+    typeof data.translationLocale !== "string"
   )
-    throw new Error("Choose a valid translation key and locale.");
-  for (const [field, suffix] of [
-    ["translatedLabel", node.type === "Label" ? "text" : "label"],
-    ["translatedDescription", "description"],
-  ] as const) {
-    if (!(field in data)) continue;
+    return;
+  for (const [field, suffix] of translationFields(String(node.type))) {
     const value = data[field];
-    if (value === undefined || value === "") {
-      let parent: unknown = document.translations;
-      for (const segment of segments) parent = record(parent)[segment];
-      delete record(parent)[suffix];
-      continue;
-    }
-    if (typeof value !== "string") continue;
-    if (
-      document.translations !== undefined &&
-      record(document.translations) !== document.translations
-    )
-      throw new Error("Translations must be an object.");
-    let parent = record((document.translations ??= {}));
-    for (const segment of segments) {
-      const current = parent[segment];
-      if (current !== undefined && record(current) !== current)
-        throw new Error("Translation key conflicts with an existing value.");
-      parent = record((parent[segment] ??= {}));
-    }
-    parent[suffix] = value;
+    if (typeof value === "string")
+      writeTranslation(
+        document,
+        data.translationLocale,
+        `${prefix}.${suffix}`,
+        value,
+      );
   }
 }

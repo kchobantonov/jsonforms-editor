@@ -23,7 +23,7 @@ try {
     });
     assert.equal(
       await properties
-        .getByRole("button", { name: "Add form language", exact: true })
+        .getByRole("button", { name: "Manage form languages", exact: true })
         .count(),
       0,
     );

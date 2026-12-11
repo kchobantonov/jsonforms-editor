@@ -68,14 +68,41 @@ const bg: Record<string, string> = {
   Spacer: "Разстояние",
   "Image View": "Изображение",
   "Form languages": "Езици на формуляра",
-  "Add form language": "Добавяне на език за формуляра",
+  "Manage form languages": "Управление на езиците на формуляра",
+  "Manage supported languages and edit translations for the whole form.":
+    "Управлявайте поддържаните езици и редактирайте преводите за целия формуляр.",
+  "Remove language": "Премахване на език",
+  "Remove this language and all its translations?":
+    "Да се премахнат ли този език и всички негови преводи?",
+  "No form languages yet.": "Все още няма езици за формуляра.",
+  "Filter translation keys": "Филтриране на ключовете за превод",
+  "Add missing English translations":
+    "Добавяне на липсващи преводи на английски",
+  "Added missing translation keys and English text.":
+    "Добавени са липсващите ключове за превод и текстове на английски.",
+  "No missing translation keys or English text to add.":
+    "Няма липсващи ключове за превод или текстове на английски.",
+  "Base language": "Основен език",
+  "Target languages": "Целеви езици",
+  "Maximize dialog": "Разгъване на прозореца",
+  "Restore dialog size": "Възстановяване на размера на прозореца",
+  "Translation table": "Таблица с преводи",
+  "No translation keys match.": "Няма съвпадащи ключове за превод.",
+  "Add a form language to start translating.":
+    "Добавете език за формуляра, за да започнете да превеждате.",
+  "Add a language and assign translation keys to form elements to start translating.":
+    "Добавете език и задайте ключове за превод на елементите на формуляра.",
+  "Choose a valid translation key and locale.":
+    "Изберете валиден ключ за превод и език.",
+  "Translation key conflicts with an existing value.":
+    "Ключът за превод е в конфликт със съществуваща стойност.",
+  "Translations must be an object.": "Преводите трябва да бъдат обект.",
+  Close: "Затваряне",
   "Language code": "Код на езика",
   "Add language": "Добавяне на език",
   None: "Няма",
   "Enter a valid language code.": "Въведете валиден код на език.",
   "This language already exists.": "Този език вече съществува.",
-  "Enter a language code, for example en, bg or fr-CA. Existing translations are preserved.":
-    "Въведете код на език, например en, bg или fr-CA. Съществуващите преводи се запазват.",
   Show: "Показване",
   Hide: "Скриване",
   "Select a type": "Изберете тип",

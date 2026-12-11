@@ -1,9 +1,7 @@
 import { resolveGridColumns } from "@chobantonov/jsonforms-svelte-renderer-common";
 import { fieldHelp } from "./help.js";
 import { advancedKeywords, jsonSchemaFields } from "./advanced.js";
-import { formLanguages } from "../i18n/form-languages.js";
 import { choiceDefinition } from "./choices.js";
-import { translationValue } from "./translations.js";
 import {
   object,
   resolve,
@@ -33,7 +31,7 @@ const field = (
   key,
   title,
   type,
-  description: fieldHelp[key.split(":")[0]],
+  description: fieldHelp[key],
   ...(minimum !== undefined ? { minimum } : {}),
 });
 
@@ -290,27 +288,6 @@ export function inspectorDefinition(
       field("showDataIndicator", "Show data indicator", "boolean"),
     );
   }
-  if (["Control", "Group", "Category", "Label", "Button"].includes(node.type))
-    groups.push({
-      label: "Translations",
-      fields: [
-        field("i18n", "Translation key"),
-        ...formLanguages(document.translations).flatMap((locale) => [
-          field(
-            `translatedLabel:${locale}`,
-            `Translated label/text · ${locale}`,
-          ),
-          ...(node.type === "Control"
-            ? [
-                field(
-                  `translatedDescription:${locale}`,
-                  `Translated description · ${locale}`,
-                ),
-              ]
-            : []),
-        ]),
-      ],
-    });
   if (!schemaOnly && document.uischema)
     groups.push({ label: "Rules", fields: [field("rule", "Rule", "object")] });
   if (schemaOnly) {
@@ -348,24 +325,6 @@ export function inspectorDefinition(
     else if (key === "choiceRows") value = choices?.rows;
     else if (key === "choiceWidget")
       value = options.format === "radio" ? "radio" : "select";
-    else if (key === "i18n") value = node.i18n;
-    else if (
-      key.startsWith("translatedLabel:") ||
-      key.startsWith("translatedDescription:")
-    )
-      value =
-        typeof node.i18n === "string"
-          ? translationValue(
-              document,
-              key.split(":")[1],
-              node.i18n,
-              key.startsWith("translatedDescription:")
-                ? "description"
-                : node.type === "Label"
-                  ? "text"
-                  : "label",
-            )
-          : undefined;
     else if (key === "label")
       value = node.type === "Label" ? node.text : node.label;
     else if (key === "action") value = node.action;
@@ -403,9 +362,6 @@ export function inspectorDefinition(
             ...definition,
             ...(key === "multipleOf" ? { exclusiveMinimum: 0 } : {}),
             ...(key === "pattern" ? { format: "regex" } : {}),
-            ...(key === "translationLocale"
-              ? { minLength: 1, pattern: "^[A-Za-z][A-Za-z0-9-]*$" }
-              : {}),
           },
         ]),
       ),
@@ -421,7 +377,7 @@ export function inspectorDefinition(
             group.label !== "General" &&
             group.label !== "Field" &&
             group.label !== "Rules",
-          showDataIndicator: group.label !== "Translations",
+          showDataIndicator: true,
         },
         elements: group.fields.map(({ key }) => ({
           type: "Control",

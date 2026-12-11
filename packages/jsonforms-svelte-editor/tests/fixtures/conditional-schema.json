@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": { "recurrence": { "type": "string" } },
+  "anyOf": [
+    {
+      "if": { "properties": { "recurrence": { "const": "Never" } } },
+      "then": {
+        "properties": {
+          "lastname": { "type": "string" },
+          "age": { "type": "number" }
+        }
+      }
+    }
+  ]
+}

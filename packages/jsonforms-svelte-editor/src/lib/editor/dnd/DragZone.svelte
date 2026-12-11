@@ -48,7 +48,8 @@
   } = $props();
   let items = $state.raw<DragItem[]>([]);
   $effect(() => {
-    session.revision;
+    // Rerun on revision changes even when the other inputs have the same value.
+    void session.revision;
     items = sourceItems;
   });
   const sized = $derived(horizontal && group === "elements");

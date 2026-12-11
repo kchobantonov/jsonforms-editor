@@ -77,8 +77,10 @@ messages fall back to English. The web component exposes the same properties.
 
 The inspector's Translations section edits an element's `i18n` key and nested
 `translations[locale]` entries. Label elements use the `text` suffix; other supported
-elements use `label`, and controls also expose `description`. The inspector displays every supported locale together. Use Add form language
-to declare a new locale, including an initially empty catalog. Changing a key preserves existing catalog entries.
+elements use `label`, and controls also expose `description`. Select a locale tab
+to edit its values. Open **Manage form languages** in the Form Definition toolbar
+to add or remove locales and edit the form's translations in a single table.
+Changing a key preserves existing catalog entries.
 
 JSON Model toggles the full Monaco workspace and restores the previous visual
 preset when switched off. Design/Validate form a single-selection toggle group.

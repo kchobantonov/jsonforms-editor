@@ -85,3 +85,11 @@ Editor/demo and VS Code builds, workspace type checks, repository lint/format
 checks and both Fallow checks passed. Four existing lint warnings and the existing
 Svelte props/custom-element warnings remain; builds also report Tailwind source-map
 and bundle-size warnings. Pinned Command/Input OTP and Extras audits matched.
+
+The installed renderer's inline mixed control puts its label in the type picker
+column, so the delegated value input can start above the picker. The editor's
+runtime stylesheet gives the picker and value a shared row beneath the label.
+This applies inside the renderer's shadow root on both the canvas and in Form
+Preview. Boolean and structured mixed controls retain their renderer layouts.
+The executable `tests/mixed-layout.ts` regression changes the Age field to a
+union and checks both layouts in both editor integrations.

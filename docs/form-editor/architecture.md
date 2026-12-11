@@ -572,19 +572,31 @@ This proposal is not implemented by the current equal-width layout renderers.
 
 Form language support is declared by locale-keyed object catalogs in
 `translations`, including empty objects. There is no second locale list to keep
-synchronized. The Properties panel provides an Add form language shadcn dialog,
-available even when the selected layout has no translatable label. It validates
-and canonicalizes language tags, rejects case-insensitive duplicates, and creates
-an empty catalog without changing other catalogs. This is one undoable document
-operation and is disabled while a source draft is pending.
+synchronized. The Form Definition toolbar opens **Manage form languages**. The dialog validates
+and canonicalizes language tags, rejects case-insensitive duplicates, and allows
+removal after confirmation. Locale changes and individual cell edits are undoable
+document operations. An unapplied source or rule draft locks them.
 
-The JSON Forms-driven Translations section shows the translation key plus
-label/text and (for Controls) description fields for every declared language at
-once, identified by locale code. The previous single-locale textbox is removed.
-Adding a language rebuilds these fields and updates the preview selector, even
-before its first translated value is authored. Translation values remain nested
-under each locale's existing key namespace. Clearing a value removes that leaf
-but retains the language declaration. Key changes do not migrate old translations.
+The inspector shows the element's key and one locale tab at a time. The manager
+shows the base locale and selected target locales. It starts with the first
+supported locale as the base and the next as the target. These are view settings.
+The dialog can be maximized or restored, and wide tables scroll inside it.
+Each catalog string key or explicit element translation key gets a searchable row. The table includes keys with no
+catalog entry yet and keys used outside the inspector, such as custom validation
+messages. Edits commit when the field changes and loses focus. Blank values
+remove the entry and allow normal renderer fallback. Existing flat keys take
+precedence over nested paths, matching the renderer. New entries use nested
+paths. Changing an element's key preserves existing catalog entries.
+
+**Add missing English translations** assigns keys to authored controls, labels,
+buttons, groups, and categories, including explicit inline details and registered
+UI schemas. It uses control paths or caption text for new keys and adds numeric
+suffixes to avoid existing namespaces. It keeps authored keys, existing catalog
+values, and applicable control namespaces already used by the runtime. Missing
+English values come from the visible label, schema title or field name, and
+schema description. The action creates English when needed and runs as one
+undoable edit. Schema-only implicit controls and renderer-generated content
+remain implicit.
 
 ### Canvas selection and panel heading conventions
 

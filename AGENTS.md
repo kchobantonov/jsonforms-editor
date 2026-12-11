@@ -24,7 +24,7 @@ and `**/CHANGELOG.md`. Let Changesets maintain changelog formatting.
 
 # Implementation verification
 
-After every implementation, before reporting the work complete:
+For every change, before reporting the work complete:
 
 - Run tests relevant to the affected behavior and packages. For UI behavior,
   exercise both native and web component integrations where applicable.
@@ -35,10 +35,10 @@ After every implementation, before reporting the work complete:
 - Run both Fallow checks: `pnpm exec fallow dead-code` for unused files, exports,
   types, and dependencies, and `pnpm exec fallow dupes` for duplicate code.
 
-Review findings and fix errors, unused code, and unnecessary duplication introduced
-by the change. Do not suppress findings merely to pass checks. Report remaining
-warnings, failures, or findings accurately, distinguishing existing findings from
-those introduced by the change. See [development checks](docs/linting-and-formatting.md).
+Fix lint and formatting issues, unused code, and unnecessary duplication reported
+by these checks, including existing findings. Rerun the affected checks after
+fixes. Do not suppress findings merely to pass checks. If a finding cannot be
+resolved, report it and explain the blocker. See [development checks](docs/linting-and-formatting.md).
 
 # Changesets
 

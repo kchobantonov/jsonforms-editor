@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite-plus";
 import { chromium } from "playwright";
-import { openEditor } from "./editor-page.ts";
+import { openDesignEditor } from "./editor-page.ts";
 
 // Production preview tests never run the development dependency optimizer.
 const cacheDir = await mkdtemp(join(tmpdir(), "jsonforms-dev-"));
@@ -24,15 +24,9 @@ try {
     const browser = await chromium.launch({ headless: true });
     try {
       for (const integration of ["webcomponent", "native"]) {
-        const { page, errors } = await openEditor(
-          browser,
-          integration,
-          { viewport: { width: 1600, height: 1100 } },
-          {
-            waitForHeading: true,
-            onPage: (page) => page.setDefaultTimeout(60_000),
-          },
-        );
+        const { page, errors } = await openDesignEditor(browser, integration, {
+          onPage: (page) => page.setDefaultTimeout(60_000),
+        });
         await page
           .getByRole("heading", { name: "Form Definition", exact: true })
           .waitFor();

@@ -91,7 +91,7 @@ try {
         return {
           ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
           inside: !!content.closest('.editor[aria-label="Form editor"]')!,
-          dark: content.closest(".editor")?.classList.contains("dark")!,
+          dark: content.closest(".editor")?.classList.contains("dark"),
         };
       });
       assert.ok(

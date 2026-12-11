@@ -1,3 +1,4 @@
+import conditionalSchema from "./fixtures/conditional-schema.json";
 import { test } from "vite-plus/test";
 import assert from "node:assert/strict";
 import {
@@ -160,21 +161,7 @@ test("root controls accept both JSON Forms root scope spellings", () => {
 
 test("conditional composition controls resolve explicit and inferred schema paths", () => {
   const doc = initialize({
-    schema: {
-      type: "object",
-      properties: { recurrence: { type: "string" } },
-      anyOf: [
-        {
-          if: { properties: { recurrence: { const: "Never" } } },
-          then: {
-            properties: {
-              lastname: { type: "string" },
-              age: { type: "number" },
-            },
-          },
-        },
-      ],
-    },
+    schema: conditionalSchema,
     uischema: {
       type: "VerticalLayout",
       elements: [
