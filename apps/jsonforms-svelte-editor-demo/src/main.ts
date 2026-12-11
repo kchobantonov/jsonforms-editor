@@ -1,5 +1,4 @@
 import DemoToolbar from "./DemoToolbar.svelte";
-import "@chobantonov/jsonforms-svelte-editor/styles.css";
 import { mount, unmount, flushSync } from "svelte";
 import NativeHost from "./NativeHost.svelte";
 import type { InitialForm } from "@chobantonov/jsonforms-svelte-editor";

@@ -93,3 +93,8 @@ This applies inside the renderer's shadow root on both the canvas and in Form
 Preview. Boolean and structured mixed controls retain their renderer layouts.
 The executable `tests/mixed-layout.ts` regression changes the Age field to a
 union and checks both layouts in both editor integrations.
+
+The demo explicitly registers its aliased shadcn sources and the catalog-pinned
+renderer sources with Tailwind. The native package stylesheet's workspace paths
+do not reach these folders when pnpm installs a tarball. The packed browser
+theme test checks source-menu contrast for both editor integrations.

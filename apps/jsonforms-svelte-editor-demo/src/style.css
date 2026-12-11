@@ -1,3 +1,11 @@
+@import "@chobantonov/jsonforms-svelte-editor/styles.css";
+
+/* The demo owns this alias even when the editor is installed from a tarball. */
+@source "../../../packages/jsonforms-svelte-editor-webcomponent/src/components/ui";
+/* Scan the catalog-pinned renderer sources used by both editor installations. */
+@source "../../../packages/jsonforms-svelte-editor/node_modules/@chobantonov/jsonforms-svelte-shadcn/dist";
+@source "../../../packages/jsonforms-svelte-editor/node_modules/@chobantonov/jsonforms-svelte-renderer-common/dist";
+
 body {
   margin: 0;
   padding: 24px;
