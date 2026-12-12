@@ -2,6 +2,8 @@
 
 A Vite + TypeScript browser host for `@chobantonov/jsonforms-svelte-editor`. Native Svelte is the default integration. The Integration selector switches between the native Svelte editor and the separate web-component wrapper.
 
+Appearance and Editor language are saved in the browser and restored on reload for both integrations. The first visit defaults to System appearance and English.
+
 Run `pnpm editor:demo:dev` from the repository root. The default is **New form (blank)**, with no `initialForm` supplied to the editor. Use **New form** to start again with unsaved-change confirmation, or select an example in the top bar to inspect its layout and schema fields. The host loads examples through the public `getExamples()` API from `@jsonforms/examples`; examples with both schema and UI schema are available. The selector confirms discarding committed edits or pending source drafts before switching.
 
 Select a layout, then click a palette element or drag a field into a drop target. Select a control to edit its label, multiline setting, or required status. Use Model to open Monaco and Apply/Revert source changes. Preview toggles the actual runtime form. Examples with unsupported/executable extensions show explicit limitations.

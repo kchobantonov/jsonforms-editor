@@ -32,11 +32,33 @@ await import(
   ).href
 );
 await customElements.whenDefined("jsonforms-svelte-editor");
+const preferencesKey = "jsonforms-editor-demo:preferences";
+let saved: { mode?: unknown; locale?: unknown } | null = null;
+try {
+  saved = JSON.parse(localStorage.getItem(preferencesKey) ?? "null");
+} catch {
+  // The demo can run with storage blocked or with invalid saved preferences.
+}
+let editorMode: EditorElement["editorMode"] =
+  saved?.mode === "light" || saved?.mode === "dark" ? saved.mode : "system";
+let editorLocale = saved?.locale === "bg" ? "bg" : "en";
+function savePreferences() {
+  try {
+    localStorage.setItem(
+      preferencesKey,
+      JSON.stringify({ mode: editorMode, locale: editorLocale }),
+    );
+  } catch {
+    // The current selection still applies when storage is unavailable.
+  }
+}
 const toolbar = flushSync(() =>
   mount(DemoToolbar, {
     target: document.querySelector("#demo-toolbar")!,
     props: {
       examples: [...examples.keys()],
+      initialMode: editorMode,
+      initialLocale: editorLocale,
     },
   }),
 );
@@ -71,8 +93,7 @@ function load(name: string) {
         ...(examples.has(name)
           ? { initialForm: structuredClone(examples.get(name)!) }
           : {}),
-        editorMode: document.querySelector<HTMLSelectElement>("#mode")!
-          .value as EditorElement["editorMode"],
+        editorMode,
         onchange: (document, revision) => {
           dirty = true;
           host.dispatchEvent(
@@ -86,8 +107,7 @@ function load(name: string) {
             }),
           );
         },
-        editorLocale:
-          document.querySelector<HTMLSelectElement>("#editor-locale")!.value,
+        editorLocale,
 
         onhistory: (state) => toolbar.setHistory(state),
         ondraft: (value) => {
@@ -97,14 +117,12 @@ function load(name: string) {
     });
   } else {
     editor = document.createElement("jsonforms-svelte-editor");
-    editor.editorLocale =
-      document.querySelector<HTMLSelectElement>("#editor-locale")!.value;
+    editor.editorLocale = editorLocale;
 
     editor.documentId = name === "new" ? "New form" : name;
     if (examples.has(name))
       editor.initialForm = structuredClone(examples.get(name)!);
-    editor.editorMode = document.querySelector<HTMLSelectElement>("#mode")!
-      .value as EditorElement["editorMode"];
+    editor.editorMode = editorMode;
     editor.addEventListener("history-change", (event) =>
       toolbar.setHistory((event as CustomEvent).detail),
     );
@@ -155,11 +173,11 @@ select.addEventListener("change", () => {
 document
   .querySelector<HTMLSelectElement>("#mode")!
   .addEventListener("change", (event) => {
-    const mode = (event.target as HTMLSelectElement)
+    editorMode = (event.target as HTMLSelectElement)
       .value as EditorElement["editorMode"];
-    document.querySelector(".demo-toolbar")?.setAttribute("data-mode", mode);
-    if (editor) editor.editorMode = mode;
-    else native?.setMode(mode);
+    savePreferences();
+    if (editor) editor.editorMode = editorMode;
+    else native?.setMode(editorMode);
   });
 window.addEventListener("beforeunload", (event) => {
   if (dirty || draft) {
@@ -182,12 +200,11 @@ document
   .querySelector("#redo")!
   .addEventListener("click", () => (editor ?? native)?.redo());
 
-for (const id of ["editor-locale"])
-  document.querySelector(`#${id}`)!.addEventListener("change", () => {
-    const ui =
-      document.querySelector<HTMLSelectElement>("#editor-locale")!.value;
-
-    if (editor) {
-      editor.editorLocale = ui;
-    } else native?.setLocales(ui);
+document
+  .querySelector<HTMLSelectElement>("#editor-locale")!
+  .addEventListener("change", (event) => {
+    editorLocale = (event.target as HTMLSelectElement).value;
+    savePreferences();
+    if (editor) editor.editorLocale = editorLocale;
+    else native?.setLocales(editorLocale);
   });

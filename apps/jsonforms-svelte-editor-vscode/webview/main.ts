@@ -5,7 +5,7 @@ interface EditorElement extends HTMLElement {
   initialForm: Model;
   documentId: string;
   defaultConfig: Model;
-  editorMode: "light" | "dark";
+  editorMode: "light" | "dark" | "system";
   editorLocale: string;
   formLocale: string;
 }
@@ -16,7 +16,8 @@ const banner = document.querySelector<HTMLDivElement>("#message")!;
 let editor: EditorElement | undefined;
 let generation = -1;
 let draft = false;
-function mode(): "light" | "dark" {
+let appearance: "vscode" | EditorElement["editorMode"] = "vscode";
+function vscodeMode(): "light" | "dark" {
   return document.body.classList.contains("vscode-dark") ||
     document.body.classList.contains("vscode-high-contrast")
     ? "dark"
@@ -31,10 +32,17 @@ function settings(message: Model) {
   editor.defaultConfig = (message.defaultConfig as Model) ?? {};
   editor.editorLocale = String(message.editorLocale ?? "en");
   editor.formLocale = String(message.formLocale ?? "en");
-  editor.editorMode = mode();
+  const requested = message.appearance;
+  appearance =
+    requested === "system" || requested === "light" || requested === "dark"
+      ? requested
+      : "vscode";
+  editor.toggleAttribute("data-vscode-colors", appearance === "vscode");
+  editor.editorMode = appearance === "vscode" ? vscodeMode() : appearance;
 }
 const overrides = `
-.editor { --background: var(--vscode-editor-background) !important; --foreground: var(--vscode-editor-foreground) !important; --border: var(--vscode-panel-border, var(--vscode-input-border, #777)) !important; --muted: var(--vscode-sideBar-background, var(--vscode-editor-background)) !important; --subtle: var(--vscode-descriptionForeground) !important; --ring: var(--vscode-focusBorder) !important; border: 0; border-radius: 0; font-family: var(--vscode-font-family); }
+:host([data-vscode-colors]) .editor { --background: var(--vscode-editor-background) !important; --foreground: var(--vscode-editor-foreground) !important; --border: var(--vscode-panel-border, var(--vscode-input-border, #777)) !important; --muted: var(--vscode-sideBar-background, var(--vscode-editor-background)) !important; --subtle: var(--vscode-descriptionForeground) !important; --ring: var(--vscode-focusBorder) !important; }
+.editor { border: 0; border-radius: 0; font-family: var(--vscode-font-family); }
 .editor .resizable-workspace, .editor .json-workspace, .editor .full-preview-workspace { height: calc(100vh - 42px); min-height: 0; }
 .editor .workspace-statusbar { min-height: 32px; }
 `;
@@ -88,7 +96,7 @@ window.addEventListener("message", async (event) => {
   vscode.postMessage({ type: "mounted" });
 });
 new MutationObserver(() => {
-  if (editor) editor.editorMode = mode();
+  if (editor && appearance === "vscode") editor.editorMode = vscodeMode();
 }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 window.addEventListener(
   "keydown",

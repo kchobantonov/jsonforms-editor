@@ -72,6 +72,8 @@ UI review must check for hand-written native controls replacing available shadcn
 
 `tests/tree-theme-new.ts` covers omitted-initialForm startup, first insertion, guarded New form reset, source-dropdown foreground/background contrast and in-editor portal placement in light/dark/system modes, hierarchical expansion/keyboard navigation and whole object/array drops. Run it in both integration modes. Existing example-based tests select their fixture explicitly instead of relying on the default. `schema-tree.test.ts` covers escaped pointers, container identity, visible branches, root shapes and tuple item structure.
 
+The same browser test reloads the website demo after changing appearance and editor language. The demo restores those preferences from browser storage for either integration. The VS Code host reads appearance and languages from its extension settings and applies changes to open designers.
+
 ## Test implementation language
 
 Use TypeScript for editor tests, including browser/E2E tests and their helpers. The demo browser suite runs `pnpm test:check` first (`tsc --noEmit --project tsconfig.tests.json`), then executes `.ts` files with Node 22's type stripping and Playwright. Type stripping is execution support, not a replacement for type checking. Browser fixture/event types and Playwright `Page`/`Locator` types belong in the test code; do not bypass checking with `ts-nocheck` or a blanket `any` conversion. Existing unit tests remain TypeScript as well.

@@ -76,6 +76,24 @@
     "configuration": {
       "title": "JSON Forms Svelte Editor",
       "properties": {
+        "jsonformsSvelteEditor.appearance": {
+          "type": "string",
+          "default": "vscode",
+          "enum": [
+            "vscode",
+            "system",
+            "light",
+            "dark"
+          ],
+          "enumDescriptions": [
+            "Follow the VS Code theme.",
+            "Follow the operating system's color preference.",
+            "Use the editor's light theme.",
+            "Use the editor's dark theme."
+          ],
+          "scope": "resource",
+          "description": "Appearance of the form designer."
+        },
         "jsonformsSvelteEditor.defaultConfig": {
           "type": "object",
           "default": {},

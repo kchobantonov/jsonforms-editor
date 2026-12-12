@@ -23,6 +23,8 @@ try {
     );
     page = opened.page;
     const errors = opened.errors;
+    assert.equal(await page.locator("#mode").inputValue(), "system");
+    assert.equal(await page.locator("#editor-locale").inputValue(), "en");
     assert.equal(await page.locator("#example").inputValue(), "new");
     assert.equal(
       await page.locator(".sample-select").count(),
@@ -257,11 +259,29 @@ try {
       .getByRole("heading", { name: "Form Definition", exact: true })
       .waitFor();
     assert.equal(await page.locator(".sample-select").count(), 0);
+    await page.locator("#mode").selectOption("dark");
+    await page.locator("#editor-locale").selectOption("bg");
+    await page.reload();
+    const localizedHeading = page.getByRole("heading", {
+      name: "Дефиниция на формуляра",
+      exact: true,
+    });
+    await localizedHeading.waitFor();
+    assert.equal(await page.locator("#mode").inputValue(), "dark");
+    assert.equal(await page.locator("#editor-locale").inputValue(), "bg");
+    await page.locator(".demo-toolbar.dark").waitFor();
+    await page.locator("#integration").selectOption(integration);
+    const editorRoot =
+      integration === "webcomponent"
+        ? "#editor-host jsonforms-svelte-editor .editor.dark"
+        : "#editor-host > .editor.dark";
+    await page.locator(editorRoot).waitFor();
+    await localizedHeading.waitFor();
     assert.deepEqual(errors, []);
     await page.close();
 
     console.log(
-      `Passed ${integration}: blank default/new form, themed source dropdown, expandable tree and whole object/array drops.`,
+      `Passed ${integration}: blank default/new form, themed source dropdown, expandable tree, whole object/array drops and persisted preferences.`,
     );
   }
 } catch (error) {

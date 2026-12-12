@@ -47,12 +47,13 @@ Multi-file saving preflights all associated files, writes only changed parts, an
 
 ## Theme and preview defaults
 
-The editor follows VS Code's light/dark/high-contrast mode. Designer chrome inherits VS Code colors and font; the Svelte shadcn renderer and Monaco follow the light/dark mode. Renderer internals retain their own theme palette.
+Appearance defaults to `vscode`. In that mode, the designer follows VS Code's theme, and its chrome uses VS Code colors. Choose `system` for the operating system preference or `light` or `dark` for a fixed appearance. The designer uses the VS Code font in all modes.
 
 User or workspace settings:
 
 ```json
 {
+  "jsonformsSvelteEditor.appearance": "vscode",
   "jsonformsSvelteEditor.defaultConfig": {
     "showUnfocusedDescription": true
   },

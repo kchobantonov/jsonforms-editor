@@ -9,9 +9,15 @@
     return dialog.confirm(message);
   }
   import Button from "@jsonforms-svelte-shadcn-ui/button/button.svelte";
+  import { untrack } from "svelte";
   import { createTheme } from "../../../packages/jsonforms-svelte-editor/src/lib/editor/theme/theme-context.svelte.js";
-  let { examples }: { examples: string[] } = $props();
-  let mode = $state("system");
+  let {
+    examples,
+    initialMode,
+    initialLocale,
+  }: { examples: string[]; initialMode: string; initialLocale: string } =
+    $props();
+  let mode = $state(untrack(() => initialMode));
   const theme = createTheme(() => mode);
   import {
     NativeSelect,
@@ -48,7 +54,7 @@
     ></label
   >
   <label
-    >Editor language<NativeSelect id="editor-locale" value="en"
+    >Editor language<NativeSelect id="editor-locale" value={initialLocale}
       ><NativeSelectOption value="en">English</NativeSelectOption
       ><NativeSelectOption value="bg">Български</NativeSelectOption
       ></NativeSelect

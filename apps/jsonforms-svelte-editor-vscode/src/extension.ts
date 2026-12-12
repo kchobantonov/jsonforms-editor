@@ -119,6 +119,7 @@ export class FormProvider
       document.uri,
     );
     return {
+      appearance: config.get("appearance", "vscode"),
       defaultConfig: config.get<Model>("defaultConfig", {}),
       editorLocale: config.get("editorLanguage", "en"),
       formLocale: config.get("formLanguage", "en"),
