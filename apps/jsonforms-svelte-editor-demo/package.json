@@ -13,6 +13,7 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
+    "@chobantonov/jsonforms-extended-spec": "catalog:",
     "@chobantonov/jsonforms-svelte-editor": "workspace:*",
     "@chobantonov/jsonforms-svelte-editor-webcomponent": "workspace:*",
     "svelte": "catalog:",

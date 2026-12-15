@@ -12,15 +12,22 @@
   import { untrack } from "svelte";
   import { createTheme } from "../../../packages/jsonforms-svelte-editor/src/lib/editor/theme/theme-context.svelte.js";
   let {
-    examples,
+    exampleGroups,
     initialMode,
     initialLocale,
-  }: { examples: string[]; initialMode: string; initialLocale: string } =
-    $props();
+  }: {
+    exampleGroups: {
+      label: string;
+      options: { id: string; label: string }[];
+    }[];
+    initialMode: string;
+    initialLocale: string;
+  } = $props();
   let mode = $state(untrack(() => initialMode));
   const theme = createTheme(() => mode);
   import {
     NativeSelect,
+    NativeSelectOptGroup,
     NativeSelectOption,
   } from "@jsonforms-svelte-shadcn-ui/native-select/index.js";
 </script>
@@ -30,14 +37,25 @@
   <Button id="undo" variant="outline" disabled={!history.canUndo}>Undo</Button>
   <Button id="redo" variant="outline" disabled={!history.canRedo}>Redo</Button>
   <Button id="new-form" variant="outline">New form</Button>
-  <label
-    >Example<NativeSelect id="example" aria-label="Example"
-      ><NativeSelectOption value="new">New form (blank)</NativeSelectOption
-      >{#each examples as name}<NativeSelectOption value={name}
-          >{name}</NativeSelectOption
-        >{/each}</NativeSelect
-    ></label
-  >
+  <label>
+    Example
+    <NativeSelect
+      id="example"
+      aria-label="Example"
+      class="max-w-[min(24rem,60vw)]"
+    >
+      <NativeSelectOption value="new">New form (blank)</NativeSelectOption>
+      {#each exampleGroups as group (group.label)}
+        <NativeSelectOptGroup label={group.label}>
+          {#each group.options as option (option.id)}
+            <NativeSelectOption value={option.id}
+              >{option.label}</NativeSelectOption
+            >
+          {/each}
+        </NativeSelectOptGroup>
+      {/each}
+    </NativeSelect>
+  </label>
   <label
     >Integration<NativeSelect id="integration" value="native"
       ><NativeSelectOption value="webcomponent"

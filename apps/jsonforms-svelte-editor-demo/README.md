@@ -4,7 +4,7 @@ A Vite + TypeScript browser host for `@chobantonov/jsonforms-svelte-editor`. Nat
 
 Appearance and Editor language are saved in the browser and restored on reload for both integrations. The first visit defaults to System appearance and English.
 
-Run `pnpm editor:demo:dev` from the repository root. The default is **New form (blank)**, with no `initialForm` supplied to the editor. Use **New form** to start again with unsaved-change confirmation, or select an example in the top bar to inspect its layout and schema fields. The host loads examples through the public `getExamples()` API from `@jsonforms/examples`; examples with both schema and UI schema are available. The selector confirms discarding committed edits or pending source drafts before switching.
+Run `pnpm editor:demo:dev` from the repository root. The default is **New form (blank)**, with no `initialForm` supplied to the editor. The **Example** selector groups forms from **Eclipse JSON Forms** and **JSON Forms Extended Spec**. Use **New form** to start again, or select an example to inspect and edit its model. The demo asks before discarding committed edits or pending source drafts.
 
 Select a layout, then click a palette element or drag a field into a drop target. Select a control to edit its label, multiline setting, or required status. Use Model to open Monaco and Apply/Revert source changes. Preview toggles the actual runtime form. Examples with unsupported/executable extensions show explicit limitations.
 
@@ -28,11 +28,9 @@ property. Add an array with object items, expand `items`, and add child properti
 Referenced schemas must have their bindings removed before deletion. Changes are
 undoable and appear in JSON Model.
 
-New renderer examples in the example selector:
-
-- `presentation-renderers`: Label, Separator, default/custom Spacer heights and
-  Image View with an embedded image and alternative text.
-- `selection-renderers`: enum and oneOf dropdowns, radio group and checkbox group.
+The **JSON Forms Extended Spec** group includes **Presentation elements** for
+labels, separators, spacers, and images, and **Choice controls** for selection
+renderers.
 
 Select an example and switch to Validate to compare the canvas with live rendering.
 

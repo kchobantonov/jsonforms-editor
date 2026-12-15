@@ -14,7 +14,8 @@ Svelte 5 visual authoring workspace for JSON Forms.
 Use Node 22.22+ within Node 22 and the pinned pnpm 10 version.
 The workspace uses [Vite+](https://viteplus.dev/guide/) for builds, unit tests, lint, and formatting.
 Shared dependency versions live in `pnpm-workspace.yaml`. Renderer dependencies use release version `1.0.2`;
-no sibling checkout is required. The demo loads examples from `@jsonforms/examples`.
+no sibling checkout is required. The demo groups examples from `@jsonforms/examples`
+and `@chobantonov/jsonforms-extended-spec` in the Example selector.
 
 ```sh
 pnpm install --frozen-lockfile

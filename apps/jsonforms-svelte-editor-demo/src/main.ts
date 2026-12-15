@@ -4,26 +4,63 @@ import NativeHost from "./NativeHost.svelte";
 import type { InitialForm } from "@chobantonov/jsonforms-svelte-editor";
 import type { EditorElement } from "@chobantonov/jsonforms-svelte-editor-webcomponent";
 import "./style.css";
-// Use the public registry API, never another checkout's private source files.
+import { examples as specExamples } from "@chobantonov/jsonforms-extended-spec/examples";
 import { getExamples } from "@jsonforms/examples";
-const examples = new Map<string, InitialForm>(
+
+const examples = new Map<string, InitialForm>();
+const exampleGroups: {
+  label: string;
+  options: { id: string; label: string }[];
+}[] = [];
+function addExampleGroup(
+  label: string,
+  entries: { id: string; label: string; form: unknown }[],
+) {
+  const options = entries.map(({ id, label, form }) => {
+    // Keep the portable assets, including registry match rules, without host functions.
+    examples.set(id, JSON.parse(JSON.stringify(form)) as InitialForm);
+    return { id, label };
+  });
+  exampleGroups.push({ label, options });
+}
+addExampleGroup(
+  "Eclipse JSON Forms",
   getExamples()
-    .filter((example) => example.schema && example.uischema)
-    .map((example) => [
-      example.name,
-      JSON.parse(
-        JSON.stringify({
-          schema: example.schema,
-          uischema: example.uischema,
-          data: example.data,
-        }),
-      ) as InitialForm,
-    ]),
+    .filter(({ schema, uischema }) => schema !== undefined && uischema)
+    .map(({ name, schema, uischema, data }) => ({
+      id: name,
+      label: name,
+      form: { schema, uischema, data },
+    })),
+);
+addExampleGroup(
+  "JSON Forms Extended Spec",
+  specExamples
+    .filter(({ schema, uischema }) => schema !== undefined && uischema)
+    .map(
+      ({
+        id,
+        title,
+        schema,
+        uischema,
+        uischemas,
+        data,
+        config,
+        translations,
+      }) => ({
+        id: `spec-${id}`,
+        label: title,
+        form: { schema, uischema, uischemas, data, config, translations },
+      }),
+    ),
 );
 // Regression fixtures are excluded from normal production builds.
 if (import.meta.env.MODE === "test") {
   const { regressionExamples } = await import("../tests/fixtures");
-  for (const [name, form] of regressionExamples) examples.set(name, form);
+  addExampleGroup(
+    "Regression fixtures",
+    Array.from(regressionExamples, ([id, form]) => ({ id, label: id, form })),
+  );
 }
 await import(
   /* @vite-ignore */ new URL(
@@ -56,7 +93,7 @@ const toolbar = flushSync(() =>
   mount(DemoToolbar, {
     target: document.querySelector("#demo-toolbar")!,
     props: {
-      examples: [...examples.keys()],
+      exampleGroups,
       initialMode: editorMode,
       initialLocale: editorLocale,
     },
@@ -78,6 +115,9 @@ let native:
 const integration = document.querySelector<HTMLSelectElement>("#integration")!;
 function load(name: string) {
   toolbar.setHistory({ canUndo: false, canRedo: false });
+  const selectedForm = examples.get(name);
+  const initialForm = selectedForm && structuredClone(selectedForm);
+  const documentId = name === "new" ? "New form" : name;
   if (native) {
     void unmount(native);
     native = undefined;
@@ -89,17 +129,15 @@ function load(name: string) {
     native = mount(NativeHost, {
       target: host,
       props: {
-        documentId: name === "new" ? "New form" : name,
-        ...(examples.has(name)
-          ? { initialForm: structuredClone(examples.get(name)!) }
-          : {}),
+        documentId,
+        ...(initialForm ? { initialForm } : {}),
         editorMode,
         onchange: (document, revision) => {
           dirty = true;
           host.dispatchEvent(
             new CustomEvent("document-change", {
               detail: {
-                documentId: name === "new" ? "New form" : name,
+                documentId,
                 document,
                 revision,
               },
@@ -119,9 +157,8 @@ function load(name: string) {
     editor = document.createElement("jsonforms-svelte-editor");
     editor.editorLocale = editorLocale;
 
-    editor.documentId = name === "new" ? "New form" : name;
-    if (examples.has(name))
-      editor.initialForm = structuredClone(examples.get(name)!);
+    editor.documentId = documentId;
+    if (initialForm) editor.initialForm = initialForm;
     editor.editorMode = editorMode;
     editor.addEventListener("history-change", (event) =>
       toolbar.setHistory((event as CustomEvent).detail),

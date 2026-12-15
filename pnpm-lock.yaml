@@ -9,24 +9,27 @@ catalogs:
     '@changesets/cli':
       specifier: ^3.1.0
       version: 3.1.0
+    '@chobantonov/jsonforms-extended-spec':
+      specifier: 1.3.0
+      version: 1.3.0
     '@chobantonov/jsonforms-svelte':
-      specifier: 2.1.0
-      version: 2.1.0
+      specifier: 2.2.0
+      version: 2.2.0
     '@chobantonov/jsonforms-svelte-renderer-common':
-      specifier: 2.1.0
-      version: 2.1.0
+      specifier: 2.2.0
+      version: 2.2.0
     '@chobantonov/jsonforms-svelte-shadcn':
-      specifier: 2.1.0
-      version: 2.1.0
+      specifier: 2.2.0
+      version: 2.2.0
     '@chobantonov/jsonforms-svelte-shadcn-webcomponent':
-      specifier: 2.1.0
-      version: 2.1.0
+      specifier: 2.2.0
+      version: 2.2.0
     '@internationalized/date':
       specifier: ^3.12.4
       version: 3.12.4
     '@jsonforms/examples':
-      specifier: 3.9.0-alpha.4
-      version: 3.9.0-alpha.4
+      specifier: 3.9.0
+      version: 3.9.0
     '@lucide/svelte':
       specifier: ^1.86.0
       version: 1.89.0
@@ -130,7 +133,7 @@ overrides:
   svelte@5.54.1>esrap: 2.2.3
   svelte2tsx: 0.7.64
   '@sveltejs/kit': 2.70.4
-  '@jsonforms/core': 3.9.0-alpha.4
+  '@jsonforms/core': 3.9.0
   vite@*: npm:@voidzero-dev/vite-plus-core@8.3.8001
   vitest@*: 5.1.1
   jiti: 2.7.0
@@ -176,6 +179,9 @@ importers:
 
   apps/jsonforms-svelte-editor-demo:
     dependencies:
+      '@chobantonov/jsonforms-extended-spec':
+        specifier: 'catalog:'
+        version: 1.3.0(@jsonforms/core@3.9.0)
       '@chobantonov/jsonforms-svelte-editor':
         specifier: workspace:*
         version: link:../../packages/jsonforms-svelte-editor
@@ -184,7 +190,7 @@ importers:
         version: link:../../packages/jsonforms-svelte-editor-webcomponent
       '@jsonforms/examples':
         specifier: 'catalog:'
-        version: 3.9.0-alpha.4(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)
+        version: 3.9.0(@jsonforms/core@3.9.0)(ajv@8.20.0)
       svelte:
         specifier: 'catalog:'
         version: 5.54.1
@@ -242,16 +248,16 @@ importers:
     dependencies:
       '@chobantonov/jsonforms-svelte':
         specifier: 'catalog:'
-        version: 2.1.0(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)(svelte@5.54.1)
+        version: 2.2.0(@jsonforms/core@3.9.0)(ajv@8.20.0)(svelte@5.54.1)
       '@chobantonov/jsonforms-svelte-renderer-common':
         specifier: 'catalog:'
-        version: 2.1.0(@chobantonov/jsonforms-svelte@2.1.0(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)(svelte@5.54.1))(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)(dayjs@1.11.23)(lodash@4.18.1)(maska@3.2.2)(svelte@5.54.1)
+        version: 2.2.0(@chobantonov/jsonforms-svelte@2.2.0(@jsonforms/core@3.9.0)(ajv@8.20.0)(svelte@5.54.1))(@jsonforms/core@3.9.0)(ajv@8.20.0)(dayjs@1.11.23)(lodash@4.18.1)(maska@3.2.2)(svelte@5.54.1)
       '@chobantonov/jsonforms-svelte-shadcn':
         specifier: 'catalog:'
-        version: 2.1.0(@chobantonov/jsonforms-svelte-renderer-common@2.1.0(@chobantonov/jsonforms-svelte@2.1.0(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)(svelte@5.54.1))(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)(dayjs@1.11.23)(lodash@4.18.1)(maska@3.2.2)(svelte@5.54.1))(@chobantonov/jsonforms-svelte@2.1.0(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)(svelte@5.54.1))(@hugeicons/core-free-icons@4.2.2)(@hugeicons/svelte@1.1.4(svelte@5.54.1))(@internationalized/date@3.12.4)(@jsonforms/core@3.9.0-alpha.4)(@lucide/svelte@1.89.0(svelte@5.54.1))(@tabler/icons-svelte@3.44.0(svelte@5.54.1))(ajv@8.20.0)(bits-ui@2.20.0(@internationalized/date@3.12.4)(svelte@5.54.1))(clsx@2.1.1)(dayjs@1.11.23)(lodash@4.18.1)(maska@3.2.2)(phosphor-svelte@3.1.0(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.54.1))(remixicon-svelte@0.0.5(svelte@5.54.1))(svelte@5.54.1)(tailwind-merge@3.7.3)(tailwind-variants@4.1.0)
+        version: 2.2.0(@chobantonov/jsonforms-svelte-renderer-common@2.2.0(@chobantonov/jsonforms-svelte@2.2.0(@jsonforms/core@3.9.0)(ajv@8.20.0)(svelte@5.54.1))(@jsonforms/core@3.9.0)(ajv@8.20.0)(dayjs@1.11.23)(lodash@4.18.1)(maska@3.2.2)(svelte@5.54.1))(@chobantonov/jsonforms-svelte@2.2.0(@jsonforms/core@3.9.0)(ajv@8.20.0)(svelte@5.54.1))(@hugeicons/core-free-icons@4.2.2)(@hugeicons/svelte@1.1.4(svelte@5.54.1))(@internationalized/date@3.12.4)(@jsonforms/core@3.9.0)(@lucide/svelte@1.89.0(svelte@5.54.1))(@tabler/icons-svelte@3.44.0(svelte@5.54.1))(ajv@8.20.0)(bits-ui@2.20.0(@internationalized/date@3.12.4)(svelte@5.54.1))(clsx@2.1.1)(dayjs@1.11.23)(lodash@4.18.1)(maska@3.2.2)(phosphor-svelte@3.1.0(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.54.1))(remixicon-svelte@0.0.5(svelte@5.54.1))(svelte@5.54.1)(tailwind-merge@3.7.3)(tailwind-variants@4.1.0)
       '@jsonforms/core':
-        specifier: 3.9.0-alpha.4
-        version: 3.9.0-alpha.4
+        specifier: 3.9.0
+        version: 3.9.0
       '@lucide/svelte':
         specifier: 'catalog:'
         version: 1.89.0(svelte@5.54.1)
@@ -310,7 +316,7 @@ importers:
     devDependencies:
       '@chobantonov/jsonforms-svelte-shadcn-webcomponent':
         specifier: 'catalog:'
-        version: 2.1.0
+        version: 2.2.0
       '@internationalized/date':
         specifier: 'catalog:'
         version: 3.12.4
@@ -513,29 +519,38 @@ packages:
     resolution: {integrity: sha512-kB0RCF6bybhXpkCi9Gc9gGksYRN/txIrTt6zJwMxhlcr1lCdZvhJz7QaMVLDaLPHBn+Jnr0CPivPPHfez5kLDA==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@chobantonov/jsonforms-svelte-renderer-common@2.1.0':
-    resolution: {integrity: sha512-eNcR+2LUArMeSpdLr9BEDDM+bjbxTYn6V9JLsFCBNFwJzENvtxSQnKiLfLCjtFTbY7KD/Em/lqN08ZdbgG8Hyw==}
+  '@chobantonov/jsonforms-extended-spec@1.3.0':
+    resolution: {integrity: sha512-17hKnilhVqNaorm9fNHczb8BGEyKqvlWXBvZ3q5f5YMMYy00Xu8RF+23JcaJ9ciRNAfzQiyfLPDFS3tjt7FA8A==}
+    engines: {node: '>=22'}
     peerDependencies:
-      '@chobantonov/jsonforms-svelte': ^2.1.0
-      '@jsonforms/core': 3.9.0-alpha.4
+      '@jsonforms/core': 3.9.0
+    peerDependenciesMeta:
+      '@jsonforms/core':
+        optional: true
+
+  '@chobantonov/jsonforms-svelte-renderer-common@2.2.0':
+    resolution: {integrity: sha512-2gKmYxhiBM9AK1XWCK/bcpYe6P3r8LHgYPGLChnfeGv4Zl3Zhm98MnbFy444do3J+bemELgAidt0q/OvvTHH2w==}
+    peerDependencies:
+      '@chobantonov/jsonforms-svelte': ^2.2.0
+      '@jsonforms/core': 3.9.0
       ajv: ^8.20.0
       dayjs: ^1.11.23
       lodash: ^4.18.1
       maska: ^3.2.2
       svelte: ^5.49.2 <5.58.1
 
-  '@chobantonov/jsonforms-svelte-shadcn-webcomponent@2.1.0':
-    resolution: {integrity: sha512-YGon7jTOaBOV0AxEevboFqpSoFM0LEsZ5aSlPgBoMZH5c2Lrdo0oi/CkfbCdIfZ+eAPwZi4/gh6B21NlMFGmcQ==}
+  '@chobantonov/jsonforms-svelte-shadcn-webcomponent@2.2.0':
+    resolution: {integrity: sha512-dPW3q5Eeo4eXijCFmV07m2z/+W+M/sYLg2Gl9dbp2ggOjDo97l+dKmDfN/VlF1QItEAfBP4T1V1mgU9S+pMg8A==}
 
-  '@chobantonov/jsonforms-svelte-shadcn@2.1.0':
-    resolution: {integrity: sha512-LghdacSdZ73QEl1JS8Sqf5hd9m30/6KyekjaWIqfk9W0az2GKpZFRAbcH1IAuOZoedhhut6NFtIVgcS8U8eQmg==}
+  '@chobantonov/jsonforms-svelte-shadcn@2.2.0':
+    resolution: {integrity: sha512-pBDkxtCnb66sLpCy+BwA4GIHiuViKjXSk4amtFveIynVkpRby+5my1L8Nz0wJkzy7fb6CRFFUiNkuIarCFAMvA==}
     peerDependencies:
-      '@chobantonov/jsonforms-svelte': ^2.1.0
-      '@chobantonov/jsonforms-svelte-renderer-common': ^2.1.0
+      '@chobantonov/jsonforms-svelte': ^2.2.0
+      '@chobantonov/jsonforms-svelte-renderer-common': ^2.2.0
       '@hugeicons/core-free-icons': ^4.2.2
       '@hugeicons/svelte': ^1.1.4
       '@internationalized/date': ^3.12.4
-      '@jsonforms/core': 3.9.0-alpha.4
+      '@jsonforms/core': 3.9.0
       '@lucide/svelte': ^1.86.0
       '@tabler/icons-svelte': ^3.44.0
       ajv: ^8.20.0
@@ -550,10 +565,10 @@ packages:
       tailwind-merge: ^3.4.0
       tailwind-variants: ^4.1.0
 
-  '@chobantonov/jsonforms-svelte@2.1.0':
-    resolution: {integrity: sha512-7aryL7f0Xj+E7WVlEsTlzeLd/XF/EU3AWxHk0nZVxEIGDa7/JVA/fDOXdkBW84FB5eQB6NyN1BLNG1tMPhYyag==}
+  '@chobantonov/jsonforms-svelte@2.2.0':
+    resolution: {integrity: sha512-I+Ak7EWJJJObXZkzNY4VAM3XnfUikDGxpwUznIb1xVNln4aPGFp5jDS7lPrBwqwc9DLzoA/AJUXzSGqGRwhIzA==}
     peerDependencies:
-      '@jsonforms/core': 3.9.0-alpha.4
+      '@jsonforms/core': 3.9.0
       ajv: ^8.20.0
       svelte: ^5.49.2 <5.58.1
 
@@ -804,13 +819,13 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@jsonforms/core@3.9.0-alpha.4':
-    resolution: {integrity: sha512-hClo0hIhPxd18LP+fgA4/EGtMP3FPod3Zc1QOznz0pXxqlx4127s8BUaIx+Za1vAvmVA2CVYNl+ZrNkcnMTe+g==}
+  '@jsonforms/core@3.9.0':
+    resolution: {integrity: sha512-zjarLpv85WiBVBowEFcNNxFFMsOGWDbn2d/WIxFGDIhmDCZoizyZqHbNkMrpYv5pQCzCeJd3xgRgWeMw4XMKfQ==}
 
-  '@jsonforms/examples@3.9.0-alpha.4':
-    resolution: {integrity: sha512-6XwUVmN6QtckUq5apglVSeYRtSxW2jh95uakQfHSs5pvyP+LzZdyF9BrMBJbv9XZ7hhLOGisSZJI9lh/E4fMfQ==}
+  '@jsonforms/examples@3.9.0':
+    resolution: {integrity: sha512-rkg0d2mqf+rEWtTgH6WIIVGEypGuJy6kXedNK4oFRM3NbJVYhXeTy+1eYDkPNzOJg4J36IUrDdtxodaSUnCgsg==}
     peerDependencies:
-      '@jsonforms/core': 3.9.0-alpha.4
+      '@jsonforms/core': 3.9.0
 
   '@lucide/svelte@1.89.0':
     resolution: {integrity: sha512-O1343lq1/N/Iwi8z43ceUpa/7ZatvZYJf7EZNfCgQKlQ4pDXjpsDnEScpQDkDT8zFWCGdCYu+sET1503f/5nAw==}
@@ -3505,10 +3520,14 @@ snapshots:
       human-id: 4.2.2
       yaml: 2.9.1
 
-  '@chobantonov/jsonforms-svelte-renderer-common@2.1.0(@chobantonov/jsonforms-svelte@2.1.0(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)(svelte@5.54.1))(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)(dayjs@1.11.23)(lodash@4.18.1)(maska@3.2.2)(svelte@5.54.1)':
+  '@chobantonov/jsonforms-extended-spec@1.3.0(@jsonforms/core@3.9.0)':
+    optionalDependencies:
+      '@jsonforms/core': 3.9.0
+
+  '@chobantonov/jsonforms-svelte-renderer-common@2.2.0(@chobantonov/jsonforms-svelte@2.2.0(@jsonforms/core@3.9.0)(ajv@8.20.0)(svelte@5.54.1))(@jsonforms/core@3.9.0)(ajv@8.20.0)(dayjs@1.11.23)(lodash@4.18.1)(maska@3.2.2)(svelte@5.54.1)':
     dependencies:
-      '@chobantonov/jsonforms-svelte': 2.1.0(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)(svelte@5.54.1)
-      '@jsonforms/core': 3.9.0-alpha.4
+      '@chobantonov/jsonforms-svelte': 2.2.0(@jsonforms/core@3.9.0)(ajv@8.20.0)(svelte@5.54.1)
+      '@jsonforms/core': 3.9.0
       '@marcbachmann/cel-js': 8.0.0
       ajv: 8.20.0
       dayjs: 1.11.23
@@ -3516,16 +3535,16 @@ snapshots:
       maska: 3.2.2
       svelte: 5.54.1
 
-  '@chobantonov/jsonforms-svelte-shadcn-webcomponent@2.1.0': {}
+  '@chobantonov/jsonforms-svelte-shadcn-webcomponent@2.2.0': {}
 
-  '@chobantonov/jsonforms-svelte-shadcn@2.1.0(@chobantonov/jsonforms-svelte-renderer-common@2.1.0(@chobantonov/jsonforms-svelte@2.1.0(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)(svelte@5.54.1))(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)(dayjs@1.11.23)(lodash@4.18.1)(maska@3.2.2)(svelte@5.54.1))(@chobantonov/jsonforms-svelte@2.1.0(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)(svelte@5.54.1))(@hugeicons/core-free-icons@4.2.2)(@hugeicons/svelte@1.1.4(svelte@5.54.1))(@internationalized/date@3.12.4)(@jsonforms/core@3.9.0-alpha.4)(@lucide/svelte@1.89.0(svelte@5.54.1))(@tabler/icons-svelte@3.44.0(svelte@5.54.1))(ajv@8.20.0)(bits-ui@2.20.0(@internationalized/date@3.12.4)(svelte@5.54.1))(clsx@2.1.1)(dayjs@1.11.23)(lodash@4.18.1)(maska@3.2.2)(phosphor-svelte@3.1.0(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.54.1))(remixicon-svelte@0.0.5(svelte@5.54.1))(svelte@5.54.1)(tailwind-merge@3.7.3)(tailwind-variants@4.1.0)':
+  '@chobantonov/jsonforms-svelte-shadcn@2.2.0(@chobantonov/jsonforms-svelte-renderer-common@2.2.0(@chobantonov/jsonforms-svelte@2.2.0(@jsonforms/core@3.9.0)(ajv@8.20.0)(svelte@5.54.1))(@jsonforms/core@3.9.0)(ajv@8.20.0)(dayjs@1.11.23)(lodash@4.18.1)(maska@3.2.2)(svelte@5.54.1))(@chobantonov/jsonforms-svelte@2.2.0(@jsonforms/core@3.9.0)(ajv@8.20.0)(svelte@5.54.1))(@hugeicons/core-free-icons@4.2.2)(@hugeicons/svelte@1.1.4(svelte@5.54.1))(@internationalized/date@3.12.4)(@jsonforms/core@3.9.0)(@lucide/svelte@1.89.0(svelte@5.54.1))(@tabler/icons-svelte@3.44.0(svelte@5.54.1))(ajv@8.20.0)(bits-ui@2.20.0(@internationalized/date@3.12.4)(svelte@5.54.1))(clsx@2.1.1)(dayjs@1.11.23)(lodash@4.18.1)(maska@3.2.2)(phosphor-svelte@3.1.0(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.54.1))(remixicon-svelte@0.0.5(svelte@5.54.1))(svelte@5.54.1)(tailwind-merge@3.7.3)(tailwind-variants@4.1.0)':
     dependencies:
-      '@chobantonov/jsonforms-svelte': 2.1.0(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)(svelte@5.54.1)
-      '@chobantonov/jsonforms-svelte-renderer-common': 2.1.0(@chobantonov/jsonforms-svelte@2.1.0(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)(svelte@5.54.1))(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)(dayjs@1.11.23)(lodash@4.18.1)(maska@3.2.2)(svelte@5.54.1)
+      '@chobantonov/jsonforms-svelte': 2.2.0(@jsonforms/core@3.9.0)(ajv@8.20.0)(svelte@5.54.1)
+      '@chobantonov/jsonforms-svelte-renderer-common': 2.2.0(@chobantonov/jsonforms-svelte@2.2.0(@jsonforms/core@3.9.0)(ajv@8.20.0)(svelte@5.54.1))(@jsonforms/core@3.9.0)(ajv@8.20.0)(dayjs@1.11.23)(lodash@4.18.1)(maska@3.2.2)(svelte@5.54.1)
       '@hugeicons/core-free-icons': 4.2.2
       '@hugeicons/svelte': 1.1.4(svelte@5.54.1)
       '@internationalized/date': 3.12.4
-      '@jsonforms/core': 3.9.0-alpha.4
+      '@jsonforms/core': 3.9.0
       '@lucide/svelte': 1.89.0(svelte@5.54.1)
       '@tabler/icons-svelte': 3.44.0(svelte@5.54.1)
       ajv: 8.20.0
@@ -3540,9 +3559,9 @@ snapshots:
       tailwind-merge: 3.7.3
       tailwind-variants: 4.1.0
 
-  '@chobantonov/jsonforms-svelte@2.1.0(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)(svelte@5.54.1)':
+  '@chobantonov/jsonforms-svelte@2.2.0(@jsonforms/core@3.9.0)(ajv@8.20.0)(svelte@5.54.1)':
     dependencies:
-      '@jsonforms/core': 3.9.0-alpha.4
+      '@jsonforms/core': 3.9.0
       ajv: 8.20.0
       svelte: 5.54.1
 
@@ -3703,16 +3722,16 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  '@jsonforms/core@3.9.0-alpha.4':
+  '@jsonforms/core@3.9.0':
     dependencies:
       '@types/json-schema': 7.0.15
       ajv: 8.20.0
       ajv-formats: 2.1.1(ajv@8.20.0)
       lodash: 4.18.1
 
-  '@jsonforms/examples@3.9.0-alpha.4(@jsonforms/core@3.9.0-alpha.4)(ajv@8.20.0)':
+  '@jsonforms/examples@3.9.0(@jsonforms/core@3.9.0)(ajv@8.20.0)':
     dependencies:
-      '@jsonforms/core': 3.9.0-alpha.4
+      '@jsonforms/core': 3.9.0
       ajv-i18n: 4.2.0(ajv@8.20.0)
       lodash: 4.18.1
     transitivePeerDependencies:

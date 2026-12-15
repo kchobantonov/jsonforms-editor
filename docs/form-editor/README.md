@@ -1,4 +1,4 @@
-> This documentation belongs to the standalone sibling workspace **jsonforms-editor**. Package and app paths below are relative to that workspace. Renderer libraries and shared examples remain in **jsonforms-svelte**.
+> Package and app paths below are relative to the standalone **jsonforms-editor** workspace.
 
 # JSON Forms visual editor — implementation handoff
 
@@ -23,6 +23,19 @@ See also the [Rules editor and canvas indicator design](./rule-editor.md) for th
 ## Confirmed integration requirement
 
 The reusable editor accepts optional initial JSON values (`schema`, `uischema`, `uischemas`, data, configuration, and other form parts) supplied by its host application. The host owns obtaining and persisting those values, whether from a network, filesystem, database, embedded objects, one file, or multiple files. The editor exposes committed changes and snapshots without depending on a storage format or transport. See the host integration contract in [Architecture](./architecture.md#host-integration-contract).
+
+### Demo examples
+
+The demo's **Example** selector groups the published Eclipse JSON Forms and
+JSON Forms Extended Spec catalogs. Examples with a schema and a UI schema can
+be opened in either editor integration. Extended Spec examples load their base
+UI schema, sample data, renderer configuration, translation catalogs, and
+reusable UI schemas where supplied. The demo loads them as JSON form parts.
+Examples that depend on host callbacks, registry tester functions, companion
+configuration forms, dynamic UI overlays, or optional host integrations may
+show only their base form or a partial preview. For example, the Templates and
+slots model keeps its named templates in JSON Model, and the preview reports
+that the templates are unavailable because the runtime registry expects testers.
 
 ## Proposed defaults
 
@@ -56,7 +69,7 @@ The additional design is the preferred implementation blueprint, including §12 
 
 | Existing source                                                                          | Use in the editor                                                                                                                            |
 | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm-workspace.yaml`                                                                    | Existing `apps/*` and `packages/*` workspace, JSON Forms catalog currently `3.9.0-alpha.4`                                                   |
+| `pnpm-workspace.yaml`                                                                    | Existing `apps/*` and `packages/*` workspace, JSON Forms catalog currently `3.9.0`                                                           |
 | `apps/jsonforms-svelte-shadcn-demo/package.json`                                         | Svelte 5, SvelteKit/Vite, Tailwind 4, shadcn, Monaco, and testing conventions                                                                |
 | `packages/jsonforms-svelte-demo-common/src/lib/core/monaco.ts`                           | Existing Vite worker configuration; extract/share narrowly or reproduce the small browser bootstrap without importing the whole demo library |
 | `packages/jsonforms-svelte-shadcn/src/lib/layouts/`                                      | Base layout, array, categorization, and stepper runtime behavior                                                                             |

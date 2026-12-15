@@ -38,7 +38,7 @@ Manifests use `catalog:`, and the native library's public Svelte/Tailwind peer r
 and regenerate `pnpm-lock.yaml` when changing versions. The Vite+ package, Vite
 core alias, Vitest, and V8 coverage provider must remain aligned. The Svelte plugin
 uses its Vite 8-compatible major, and the SvelteKit peer used by renderer dependencies
-is resolved centrally. JSON Forms remains pinned to `3.9.0-alpha.4`. The shared `svelte2tsx`
+is resolved centrally. JSON Forms remains pinned to `3.9.0`. The shared `svelte2tsx`
 override selects a declaration generator whose peer range supports TypeScript 6.
 
 ## Dependency ownership

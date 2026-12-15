@@ -25,8 +25,20 @@ try {
   );
   page = opened.page;
   const errors = opened.errors;
-  await page.locator("#example").selectOption("main");
-  assert.ok((await page.locator("#example option").count()) > 10);
+  const picker = page.getByLabel("Example", { exact: true });
+  assert.ok(
+    (await picker
+      .locator('optgroup[label="Eclipse JSON Forms"] option')
+      .count()) > 10,
+  );
+  await picker.selectOption({ label: "String controls" });
+  const preview = page.getByRole("region", { name: "Form Preview" });
+  await page.getByRole("radio", { name: "Validate", exact: true }).click();
+  const contactName = preview.getByPlaceholder("Family name first", {
+    exact: true,
+  });
+  assert.equal(await contactName.inputValue(), "Marta Oliveira");
+  await picker.selectOption("main");
   await trackChanges(page);
   await dragPalette(page, "textarea");
   await page.waitForFunction(() =>
@@ -110,7 +122,13 @@ try {
       .locator('[aria-label="Components"] .palette-row[aria-disabled="true"]')
       .count()) > 0,
   );
-  await page.locator("#example").selectOption("combinator-properties");
+  await picker.selectOption("spec-string-controls");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Cancel", exact: true })
+    .click();
+  assert.equal(await picker.inputValue(), "main");
+  await picker.selectOption("combinator-properties");
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Discard changes", exact: true })
