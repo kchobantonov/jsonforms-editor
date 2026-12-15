@@ -1,32 +1,54 @@
 import { openEditor } from "./editor-page.ts";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { examples as specExamples } from "@chobantonov/jsonforms-extended-spec/examples";
 import { getExamples } from "@jsonforms/examples";
+
+const expectedOptions = [
+  { options: ["new"] },
+  {
+    label: "Eclipse JSON Forms",
+    options: getExamples()
+      .filter(({ schema, uischema }) => schema !== undefined && uischema)
+      .map(({ name }) => name)
+      .sort(),
+  },
+  {
+    label: "JSON Forms Extended Spec",
+    options: specExamples
+      .filter(({ schema, uischema }) => schema !== undefined && uischema)
+      .map(({ id }) => `spec-${id}`)
+      .sort(),
+  },
+];
 const browser = await chromium.launch();
 try {
   for (const integration of ["native", "webcomponent"]) {
     const { page, errors } = await openEditor(browser, integration, {
       viewport: { width: 1500, height: 1100 },
     });
-    const expected = getExamples()
-      .filter((example) => example.schema && example.uischema)
-      .map((example) => example.name)
-      .sort();
-    const actual = await page
-      .locator("#example option")
-      .evaluateAll((options) =>
-        options
-          .map((option) => (option as HTMLOptionElement).value)
-          .filter((value) => value !== "new")
-          .sort(),
+    const picker = page.getByLabel("Example", { exact: true });
+    const actualOptions = await picker
+      .locator(":scope > *")
+      .evaluateAll((items) =>
+        items.map((item) =>
+          item instanceof HTMLOptGroupElement
+            ? {
+                label: item.label,
+                options: Array.from(
+                  item.querySelectorAll("option"),
+                  (option) => option.value,
+                ).sort(),
+              }
+            : { options: [(item as HTMLOptionElement).value] },
+        ),
       );
     assert.deepEqual(
-      actual,
-      [...new Set(expected)],
-      "production examples come only from @jsonforms/examples",
+      actualOptions,
+      expectedOptions,
+      `${integration}: production picker contains the blank form and both published example catalogs`,
     );
-    const example = expected.find((name) => name === "person") ?? expected[0];
-    await page.locator("#example").selectOption(example);
+    await picker.selectOption("person");
     await page
       .getByRole("heading", { name: "Form Definition", exact: true })
       .waitFor();

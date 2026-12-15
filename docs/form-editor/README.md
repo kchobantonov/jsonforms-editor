@@ -37,6 +37,10 @@ show only their base form or a partial preview. For example, the Templates and
 slots model keeps its named templates in JSON Model, and the preview reports
 that the templates are unavailable because the runtime registry expects testers.
 
+Regression fixtures appear only in the demo's test-mode build. The packed
+consumer smoke test checks the two published catalog groups and the blank option
+in production for both editor integrations.
+
 ## Proposed defaults
 
 - New `apps/jsonforms-svelte-editor` application in this monorepo, with reusable core and Svelte editor packages.
