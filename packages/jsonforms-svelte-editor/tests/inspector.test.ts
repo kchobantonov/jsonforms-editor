@@ -34,7 +34,9 @@ test("inspector exposes only implemented element/type properties", () => {
   );
   const group = inspectorDefinition(doc, { type: "Group", elements: [] });
   assert.ok(group.fields.some((f) => f.key === "showDataIndicator"));
-  assert.deepEqual(group.data, {});
+  assert.deepEqual(group.data, {
+    elementTranslations: { key: "", catalogs: {} },
+  });
 });
 test("schema validation and Group options preserve unrelated authored content", () => {
   const doc = initialize({

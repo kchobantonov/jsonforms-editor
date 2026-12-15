@@ -1,4 +1,5 @@
 import { resolveGridColumns } from "@chobantonov/jsonforms-svelte-renderer-common";
+import { RuleEffect } from "@jsonforms/core";
 import { fieldHelp } from "./help.js";
 import { advancedKeywords, jsonSchemaFields } from "./advanced.js";
 import { choiceDefinition } from "./choices.js";
@@ -9,6 +10,10 @@ import {
   type Node,
 } from "../document/commands/index.js";
 import { schemaFields } from "./fields.js";
+import {
+  projectElementTranslations,
+  translationFields,
+} from "./translations.js";
 
 type Field = {
   key: string;
@@ -290,6 +295,11 @@ export function inspectorDefinition(
   }
   if (!schemaOnly && document.uischema)
     groups.push({ label: "Rules", fields: [field("rule", "Rule", "object")] });
+  if (!schemaOnly && translationFields(node.type).length)
+    groups.push({
+      label: "Translations",
+      fields: [field("elementTranslations", "Translations", "object")],
+    });
   if (schemaOnly) {
     for (let i = groups.length - 1; i >= 0; i--)
       if (
@@ -308,6 +318,8 @@ export function inspectorDefinition(
       const raw = schema[jsonSchemaFields[key]];
       value = raw === undefined ? undefined : JSON.stringify(raw, null, 2);
     } else if (key === "rule") value = node.rule;
+    else if (key === "elementTranslations")
+      value = projectElementTranslations(document, node);
     else if (key === "itemTypes") {
       const itemType = object(schema.items).type;
       value = Array.isArray(itemType)
@@ -360,6 +372,20 @@ export function inspectorDefinition(
           key,
           {
             ...definition,
+            ...(key === "elementTranslations"
+              ? {
+                  properties: {
+                    key: { type: "string" },
+                    catalogs: {
+                      type: "object",
+                      additionalProperties: {
+                        type: "object",
+                        additionalProperties: { type: "string" },
+                      },
+                    },
+                  },
+                }
+              : {}),
             ...(key === "multipleOf" ? { exclusiveMinimum: 0 } : {}),
             ...(key === "pattern" ? { format: "regex" } : {}),
           },
@@ -377,7 +403,7 @@ export function inspectorDefinition(
             group.label !== "General" &&
             group.label !== "Field" &&
             group.label !== "Rules",
-          showDataIndicator: true,
+          showDataIndicator: group.label !== "Translations",
         },
         elements: group.fields.map(({ key }) => ({
           type: "Control",
@@ -386,25 +412,23 @@ export function inspectorDefinition(
             ? { options: { editorControl: "json-value" } }
             : {}),
           ...(key === "schemaTypes" || key === "itemTypes"
-            ? { options: { editorControl: "schema-type", multiple: true } }
+            ? {
+                options: { editorControl: "schema-type", multiple: true },
+              }
             : {}),
           ...(key === "rule" ? { options: { editorControl: "rule" } } : {}),
-          ...(key.startsWith("translated")
+          ...(key === "elementTranslations"
             ? {
-                rule: {
-                  effect: "ENABLE",
-                  condition: {
-                    scope: "#/properties/i18n",
-                    schema: { type: "string", minLength: 1 },
-                    failWhenUndefined: true,
-                  },
+                options: {
+                  editorControl: "translations",
+                  fields: translationFields(node.type),
                 },
               }
             : {}),
           ...(key === "collapsed"
             ? {
                 rule: {
-                  effect: "SHOW",
+                  effect: RuleEffect.SHOW,
                   condition: {
                     scope: "#/properties/collapsible",
                     schema: { const: true },

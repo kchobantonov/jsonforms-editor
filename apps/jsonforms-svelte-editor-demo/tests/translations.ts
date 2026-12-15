@@ -8,6 +8,7 @@ try {
     const { page, errors } = await openEditor(browser, integration, {
       viewport: { width: 1900, height: 1200 },
       permissions: ["clipboard-read", "clipboard-write"],
+      colorScheme: "dark",
     });
     await page.getByRole("radio", { name: "Validate", exact: true }).click();
     assert.equal(
@@ -100,6 +101,17 @@ try {
       name: "Translations",
       exact: true,
     });
+    const frameStyle = (name: string) =>
+      inspector.getByRole("group", { name, exact: true }).evaluate((frame) => {
+        const { borderTopWidth, borderRadius, boxShadow } =
+          getComputedStyle(frame);
+        return { borderTopWidth, borderRadius, boxShadow };
+      });
+    assert.deepEqual(
+      await frameStyle("Translations"),
+      await frameStyle("Rules"),
+    );
+    assert.equal(await translations.getAttribute("aria-expanded"), "false");
     await translations.click();
     const key = inspector.getByRole("textbox", {
       name: "Translation key",

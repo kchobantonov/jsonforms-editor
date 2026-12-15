@@ -134,9 +134,15 @@ form and asserts exactly one selected canvas node after each insertion. An
 unresolved canvas path must never be treated as the root path for selection;
 selection highlighting compares element identities after resolving the node.
 
+The schema-selection browser test verifies that changing the Properties
+placement selector switches the edited occurrence without creating a document
+revision. The rules and translations browser tests exercise the inspector's
+custom JSON Forms controls in both integrations.
+
 Executable translation coverage includes language tag validation, flat and nested
 catalogs, and key discovery in the unit suite. The browser workflow
-`tests/translations.ts` checks the inspector tabs, locale management, table edits,
+`tests/translations.ts` checks the collapsed Translations group and its shared
+card styling in dark mode, inspector tabs, locale management, table edits,
 locale column selection with ten supported languages, dialog overflow and
 maximization, undo, preview switching, and Bulgarian manager labels in both integrations.
 

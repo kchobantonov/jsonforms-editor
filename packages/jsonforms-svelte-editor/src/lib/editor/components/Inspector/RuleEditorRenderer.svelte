@@ -1,6 +1,10 @@
 <script lang="ts">
-  import { getContext, onDestroy } from "svelte";
-  import { ruleEditorContext, ruleEditorMode } from "../../rules/context.js";
+  import { getContext, onDestroy, untrack } from "svelte";
+  import {
+    useJsonFormsControl,
+    type ControlProps,
+  } from "@chobantonov/jsonforms-svelte";
+  import { inspectorSession, ruleEditorMode } from "../../inspector/context.js";
   import type { EditorSession } from "../../document/history-store.svelte.js";
   import { ruleSchema, validateRule, visualRule } from "../../rules/model.js";
   import { object, fields } from "../../document/commands/index.js";
@@ -13,7 +17,10 @@
   import Trash2 from "@lucide/svelte/icons/trash-2";
   import { ruleMatch } from "../../rules/evaluation.js";
   import RuleVisual from "./RuleVisual.svelte";
-  const session = getContext<() => EditorSession>(ruleEditorContext)();
+  const props: ControlProps = $props();
+  const binding = untrack(() => useJsonFormsControl(props));
+  const rule = $derived(binding.control.data);
+  const session = getContext<() => EditorSession>(inspectorSession)();
   const editorMode = getContext<() => string>(ruleEditorMode);
   const i18n = useEditorI18n();
   const source = import("../MonacoPane.svelte");
@@ -36,7 +43,7 @@
   }
   function begin() {
     change(
-      session.node.rule ?? {
+      rule ?? {
         effect: "SHOW",
         condition: {
           scope: fields(session.document.schema)[0]?.scope ?? "#",
@@ -55,7 +62,9 @@
   function apply() {
     try {
       validateRule(parsed);
-      session.saveRule(parsed);
+      if (JSON.stringify(parsed) === JSON.stringify(rule))
+        session.setRuleDraft(false);
+      else binding.handleChange(binding.control.path, parsed);
       editing = false;
       error = "";
     } catch (reason) {
@@ -75,25 +84,21 @@
 
 <div bind:this={root} data-rule-editor>
   {#if !editing}
-    {#if session.node.rule}<p>
-        {i18n.t("Rule")}: {String(object(session.node.rule).effect)}
+    {#if rule}<p>
+        {i18n.t("Rule")}: {String(object(rule).effect)}
       </p>{/if}
-    {#if session.node.rule}<p>
+    {#if rule}<p>
         {i18n.t("Preview condition")}: {i18n.t(
-          ruleMatch(
-            session.node.rule,
-            session.previewData,
-            session.document.config,
-          ),
+          ruleMatch(rule, session.previewData, session.document.config),
         )}
       </p>{/if}
     <Button variant="outline" disabled={session.locked} onclick={begin}
-      >{i18n.t(session.node.rule ? "Edit rule" : "Add rule")}</Button
+      >{i18n.t(rule ? "Edit rule" : "Add rule")}</Button
     >
-    {#if session.node.rule}<IconAction
+    {#if rule}<IconAction
         label={i18n.t("Remove rule")}
         disabled={session.locked}
-        onclick={() => session.saveRule(undefined)}
+        onclick={() => binding.handleChange(binding.control.path, undefined)}
         ><Trash2 size={16} /></IconAction
       >{/if}
   {:else}

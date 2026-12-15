@@ -276,7 +276,8 @@ export function createSession(
         commit(insert(document, target(), { type: "Control", scope })),
       );
     },
-    inspect(value: { label?: string; multi?: boolean; required?: boolean }) {
+    inspect(value: Parameters<typeof updateProperties>[2]) {
+      if (locked) return;
       attempt(() => commit(updateProperties(document, selected, value)));
     },
     resizeElement(id: string, columns: number) {

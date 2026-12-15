@@ -123,31 +123,56 @@ export function translationKeys(document: InitialForm) {
   return [...keys].sort((a, b) => a.localeCompare(b));
 }
 
+export function projectElementTranslations(
+  document: InitialForm,
+  node: ObjectValue,
+) {
+  const key = typeof node.i18n === "string" ? node.i18n : "";
+  const fields = translationFields(String(node.type));
+  return {
+    key,
+    catalogs: Object.fromEntries(
+      formLanguages(document.translations).map((locale) => [
+        locale,
+        Object.fromEntries(
+          fields.flatMap(([field, suffix]) => {
+            const value = key
+              ? translationValue(document, locale, `${key}.${suffix}`)
+              : undefined;
+            return typeof value === "string" ? [[field, value]] : [];
+          }),
+        ),
+      ]),
+    ),
+  };
+}
+
 export function applyTranslations(
   document: InitialForm,
   node: Record<string, JsonValue>,
   data: Record<string, unknown>,
 ) {
-  if (!("i18n" in data)) return;
+  if (!("elementTranslations" in data)) return;
+  const translations = object(data.elementTranslations);
   const previous = node.i18n;
-  const prefix = typeof data.i18n === "string" ? data.i18n.trim() : "";
+  const prefix =
+    typeof translations.key === "string" ? translations.key.trim() : "";
   if (prefix) node.i18n = prefix;
   else delete node.i18n;
   // A key change selects a different namespace.
-  if (
-    !prefix ||
-    prefix !== previous ||
-    typeof data.translationLocale !== "string"
-  )
-    return;
-  for (const [field, suffix] of translationFields(String(node.type))) {
-    const value = data[field];
-    if (typeof value === "string")
-      writeTranslation(
-        document,
-        data.translationLocale,
-        `${prefix}.${suffix}`,
-        value,
-      );
+  if (!prefix || prefix !== previous) return;
+  const fields = translationFields(String(node.type));
+  for (const [locale, catalog] of Object.entries(
+    object(translations.catalogs),
+  )) {
+    for (const [field, suffix] of fields) {
+      const value = object(catalog)[field];
+      const key = `${prefix}.${suffix}`;
+      if (
+        typeof value === "string" &&
+        value !== translationValue(document, locale, key)
+      )
+        writeTranslation(document, locale, key, value);
+    }
   }
 }

@@ -307,6 +307,16 @@ Projection fields are not persisted as an invented intermediate schema. A descri
 
 Use JSON Forms groups/categories and visibility rules to show appropriate controls. Custom inspector renderers can provide schema-path picking, enum editing, constraint lists, and Monaco for arbitrary JSON. Text drafts may wait for blur/Enter; destructive structural changes use an explicit impact confirmation. Coalesce ordinary typing into useful undo entries. Keep a selected-node source pane available, and support schema-only selection independently of UI selection.
 
+The Properties panel renders its headings, empty state, placement selector, and
+property groups from one JSON Forms UI schema. The translation and rule
+renderers bind to the same inspector projection as standard controls. The
+change handler routes placement changes to selection and routes document
+edits to the editor's undoable commands. The placement renderer dispatches
+immediately so the inspector switches to the chosen control before another
+field can be edited. Locale tabs and unapplied rule text
+are local UI state. Translation keys, catalog values, and rules are saved in
+the authored form.
+
 ## 7. Rules
 
 Support SHOW, HIDE, ENABLE, and DISABLE, a schema-scope picker, JSON Schema condition, and `failWhenUndefined`. The visual condition builder initially covers equality/const, enum membership, numeric comparisons, string patterns, existence, and allOf/anyOf/not composition. Serialize to real JSON Forms rules, with no parallel proprietary expression format. See [JSON Forms rule semantics](https://jsonforms.io/docs/uischema/rules), including undefined values.

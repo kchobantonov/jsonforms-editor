@@ -6,6 +6,7 @@ import {
   updateProperties,
 } from "../src/lib/editor/document/commands/index.js";
 import {
+  projectElementTranslations,
   translationKeys,
   translationValue,
   writeTranslation,
@@ -15,33 +16,38 @@ test("translation edits preserve locales, use JSON Forms suffixes, and do not mi
     uischema: { type: "Group", label: "Contact", elements: [] },
     translations: { en: { keep: "Keep" } },
   });
-  const base = {
-    label: "Contact",
-    multi: false,
-    required: false,
-    translationLocale: "en",
-  };
-  const keyed = updateProperties(doc, [], { ...base, i18n: "contact" });
+  const keyed = updateProperties(doc, [], {
+    elementTranslations: { key: "contact", catalogs: {} },
+  });
   const english = updateProperties(keyed, [], {
-    ...base,
-    i18n: "contact",
-    translatedLabel: "Contact details",
+    elementTranslations: {
+      key: "contact",
+      catalogs: { en: { translatedLabel: "Contact details" } },
+    },
   });
   const bulgarian = updateProperties(english, [], {
-    ...base,
-    i18n: "contact",
-    translationLocale: "bg",
-    translatedLabel: "Контакти",
+    elementTranslations: {
+      key: "contact",
+      catalogs: { bg: { translatedLabel: "Контакти" } },
+    },
   });
   assert.equal(
     translationValue(bulgarian, "en", "contact.label"),
     "Contact details",
   );
   assert.equal(translationValue(bulgarian, "bg", "contact.label"), "Контакти");
+  assert.deepEqual(projectElementTranslations(bulgarian, bulgarian.uischema!), {
+    key: "contact",
+    catalogs: {
+      en: { translatedLabel: "Contact details" },
+      bg: { translatedLabel: "Контакти" },
+    },
+  });
   const renamed = updateProperties(bulgarian, [], {
-    ...base,
-    i18n: "newKey",
-    translatedLabel: "stale value",
+    elementTranslations: {
+      key: "newKey",
+      catalogs: { en: { translatedLabel: "stale value" } },
+    },
   });
   assert.equal(translationValue(renamed, "en", "newKey.label"), undefined);
   assert.equal(
