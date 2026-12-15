@@ -101,6 +101,7 @@ export const inspectorBg: Record<string, string> = {
   "Exclusive minimum": "Изключващ минимум",
   "Exclusive maximum": "Изключващ максимум",
   "Apply value": "Прилагане на стойността",
+  "Clear value": "Изчистване на стойността",
   "Enter JSON. Leave empty to remove this property.":
     "Въведете JSON. Оставете празно, за да премахнете свойството.",
   "Enter valid JSON.": "Въведете валиден JSON.",

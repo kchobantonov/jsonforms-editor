@@ -139,6 +139,12 @@ placement selector switches the edited occurrence without creating a document
 revision. The rules and translations browser tests exercise the inspector's
 custom JSON Forms controls in both integrations.
 
+The editor improvements browser test verifies that custom property controls
+reveal Clear value on hover and focus, remove the corresponding schema keyword,
+and restore it with Undo. JSON drafts still use Apply for nonempty edits. Clear
+commits the removal directly. The placement picker always represents an
+existing selection and has no empty value.
+
 Executable translation coverage includes language tag validation, flat and nested
 catalogs, and key discovery in the unit suite. The browser workflow
 `tests/translations.ts` checks the collapsed Translations group and its shared

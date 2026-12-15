@@ -137,6 +137,23 @@ try {
     assert.equal(await label.inputValue(), "");
     await label.fill("Име");
     await label.press("Tab");
+    const clearLabel = inspector
+      .locator(".editor-dialog-field")
+      .filter({
+        has: page.getByRole("textbox", {
+          name: "Translated label/text",
+          exact: true,
+        }),
+      })
+      .getByRole("button", { name: "Clear value", exact: true });
+    await label.hover();
+    await clearLabel.click();
+    assert.equal(await label.inputValue(), "");
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await firstName.click();
+    await translations.click();
+    await tab("bg").click();
+    assert.equal(await label.inputValue(), "Име");
 
     await manage.click();
     const filter = dialog.getByRole("textbox", {

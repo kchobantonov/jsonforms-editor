@@ -9,6 +9,7 @@
   import Label from "@jsonforms-svelte-shadcn-ui/label/label.svelte";
   import { useEditorI18n } from "../../i18n/context.js";
   import { fieldHelp } from "../../inspector/help.js";
+  import InspectorClearButton from "./InspectorClearButton.svelte";
   import type {
     projectElementTranslations,
     translationFields,
@@ -38,18 +39,43 @@
   }
 </script>
 
-<div class="space-y-4">
+{#snippet fieldInput(
+  inputId: string,
+  label: string,
+  help: string,
+  value: string,
+  locked: boolean,
+  change: (value: string) => void,
+)}
+  {@const clearable = !locked && props.uischema.options?.clearable !== false}
   <div class="editor-dialog-field">
-    <Label for={id}>{i18n.t("Translation key")}</Label>
-    <Input
-      {id}
-      value={data.key}
-      {disabled}
-      aria-describedby={id + "-help"}
-      onchange={(event) => update({ ...data, key: event.currentTarget.value })}
-    />
-    <p id={id + "-help"} class="muted">{i18n.t(fieldHelp.i18n)}</p>
+    <Label for={inputId}>{i18n.t(label)}</Label>
+    <div class="group relative">
+      <Input
+        id={inputId}
+        {value}
+        disabled={locked}
+        class={clearable ? "pe-10" : undefined}
+        aria-describedby={inputId + "-help"}
+        onchange={(event) => change(event.currentTarget.value)}
+      />
+      {#if clearable && value.length}
+        <InspectorClearButton {inputId} onclick={() => change("")} />
+      {/if}
+    </div>
+    <p id={inputId + "-help"} class="muted">{i18n.t(help)}</p>
   </div>
+{/snippet}
+
+<div class="space-y-4">
+  {@render fieldInput(
+    id,
+    "Translation key",
+    fieldHelp.i18n,
+    data.key,
+    disabled,
+    (key) => update({ ...data, key }),
+  )}
   {#if locales.length}
     <Tabs.Root value={active} onValueChange={(value) => (selected = value)}>
       <Tabs.List
@@ -63,29 +89,21 @@
       <Tabs.Content value={active} class="space-y-4 pt-2">
         {#each fields as [field, , label] (field)}
           {@const catalog = data.catalogs[active]}
-          <div class="editor-dialog-field">
-            <Label for={id + field}>{i18n.t(label)}</Label>
-            <Input
-              id={id + field}
-              value={catalog?.[field] ?? ""}
-              disabled={disabled || !data.key}
-              aria-describedby={id + field + "-help"}
-              onchange={(event) =>
-                update({
-                  ...data,
-                  catalogs: {
-                    ...data.catalogs,
-                    [active]: {
-                      ...catalog,
-                      [field]: event.currentTarget.value,
-                    },
-                  },
-                })}
-            />
-            <p id={id + field + "-help"} class="muted">
-              {i18n.t(fieldHelp[field])}
-            </p>
-          </div>
+          {@render fieldInput(
+            id + field,
+            label,
+            fieldHelp[field],
+            catalog?.[field] ?? "",
+            disabled || !data.key,
+            (value) =>
+              update({
+                ...data,
+                catalogs: {
+                  ...data.catalogs,
+                  [active]: { ...catalog, [field]: value },
+                },
+              }),
+          )}
         {/each}
       </Tabs.Content>
     </Tabs.Root>

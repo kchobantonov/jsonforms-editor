@@ -1,5 +1,5 @@
 import { requestedIntegrations } from "./editor-page.ts";
-import { openEditor, selectOptions } from "./editor-page.ts";
+import { openEditor, selectOptions, trackChanges } from "./editor-page.ts";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { dragPalette } from "./drag-palette.ts";
@@ -51,10 +51,70 @@ try {
     const defaultField = properties.locator('[data-slot="field"]').filter({
       has: page.getByRole("textbox", { name: "Default value", exact: true }),
     });
-    await defaultField.getByRole("textbox").fill("12");
+    const defaultValue = defaultField.getByRole("textbox");
+    const clearDefault = defaultField.getByRole("button", {
+      name: "Clear value",
+      exact: true,
+    });
+    assert.equal(await clearDefault.count(), 0);
+    await trackChanges(page);
+    await defaultValue.fill("0");
     await defaultField
       .getByRole("button", { name: "Apply value", exact: true })
       .click();
+    await page.waitForFunction(
+      () =>
+        window.changes.at(-1)?.document.schema.properties.text.default === 0,
+    );
+    const clearOpacity = () =>
+      clearDefault.evaluate(async (button) => {
+        await Promise.all(
+          button.getAnimations().map(({ finished }) => finished),
+        );
+        return getComputedStyle(button).opacity;
+      });
+    await page.mouse.move(0, 0);
+    assert.equal(await clearOpacity(), "0");
+    await defaultValue.hover();
+    assert.equal(await clearOpacity(), "1");
+    await page.mouse.move(0, 0);
+    await defaultValue.focus();
+    assert.equal(await clearOpacity(), "1");
+    await defaultValue.press("Tab");
+    assert.ok(
+      await clearDefault.evaluate((button) => button.matches(":focus")),
+    );
+    await clearDefault.press("Enter");
+    await page.waitForFunction(
+      () =>
+        !Object.hasOwn(
+          window.changes.at(-1)!.document.schema.properties.text,
+          "default",
+        ),
+    );
+    assert.ok(await defaultValue.evaluate((input) => input.matches(":focus")));
+    assert.equal(await clearDefault.count(), 0);
+    const undo = page.getByRole("button", { name: "Undo", exact: true });
+    await undo.click();
+    await page.locator(".sample-select").click();
+    assert.equal(await defaultValue.inputValue(), "0");
+    const clearType = properties
+      .locator(".schema-type-editor")
+      .getByRole("button", {
+        name: "Clear value",
+        exact: true,
+      });
+    await type.hover();
+    await clearType.click();
+    await page.waitForFunction(
+      () =>
+        !Object.hasOwn(
+          window.changes.at(-1)!.document.schema.properties.text,
+          "type",
+        ),
+    );
+    assert.notEqual(await type.getAttribute("aria-expanded"), "true");
+    await undo.click();
     const tree = page.getByRole("complementary", {
       name: "Schema tree",
       exact: true,
